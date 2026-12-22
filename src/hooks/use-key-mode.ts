@@ -10,6 +10,7 @@ const keybindings = storage.defineItem<'vim' | 'standard'>('local:keybindings', 
 export function useKeyMode() {
   // Vim opens in insert mode, so that you can type right away.
   const [mode, setMode] = useState<KeyMode>('insert');
+  const [helpOpen, setHelpOpen] = useState(false);
 
   useEffect(() => {
     keybindings.getValue().then((value) => {
@@ -23,5 +24,5 @@ export function useKeyMode() {
     keybindings.setValue(isStandard ? 'vim' : 'standard');
   }
 
-  return { mode, setMode, toggleKeybindings };
+  return { mode, setMode, helpOpen, setHelpOpen, toggleKeybindings };
 }

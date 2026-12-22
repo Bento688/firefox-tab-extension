@@ -54,7 +54,7 @@ type OverlayDialogProps = {
 
 const OverlayDialog = ({ size, onResize, onResetSize, onClose }: OverlayDialogProps) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const { mode, setMode, toggleKeybindings } = useKeyMode();
+  const { mode, setMode, helpOpen, setHelpOpen, toggleKeybindings } = useKeyMode();
 
   // A modal <dialog> sits above everything on the page (even fullscreen video),
   // and gives the focus back to the page when it closes.
@@ -97,16 +97,26 @@ const OverlayDialog = ({ size, onResize, onResetSize, onClose }: OverlayDialogPr
     >
       <div className="flex h-full flex-col overflow-hidden rounded-xl bg-background/98 shadow-2xl p-2 pt-1">
         <fieldset className="flex min-h-0 min-w-0 flex-1 flex-col rounded-md border border-ring/60">
-          <legend className="mx-auto px-2 font-mono text-[13px] text-primary">Tabs</legend>
+          <legend className="mx-auto px-2 font-mono text-[13px] text-primary">
+            {helpOpen ? 'Keys' : 'Tabs'}
+          </legend>
           <TabSearch
             className="min-h-0 flex-1 overflow-hidden rounded-b-md"
             mode={mode}
             onModeChange={setMode}
+            helpOpen={helpOpen}
+            onHelpChange={setHelpOpen}
             onResize={handleResizeKey}
             onClose={onClose}
           />
         </fieldset>
-        <StatusLine className="shrink-0 pt-2" mode={mode} onToggleKeybindings={toggleKeybindings} />
+        <StatusLine
+          className="shrink-0 pt-2"
+          mode={mode}
+          helpOpen={helpOpen}
+          onHelpChange={setHelpOpen}
+          onToggleKeybindings={toggleKeybindings}
+        />
       </div>
       <ResizeHandles getSize={getSize} onResize={onResize} />
     </dialog>

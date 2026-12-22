@@ -1,7 +1,6 @@
 import type { KeyMode } from '#lib/keymap';
+import { ALT_KEY } from '#lib/platform';
 import { cn } from '#lib/utils';
-
-const ALT = navigator.platform.startsWith('Mac') ? 'opt' : 'alt';
 
 type Hint = [keys: string, action: string];
 
@@ -17,34 +16,52 @@ const HINTS: Record<KeyMode, Hint[]> = {
     ['x', 'close tab'],
     ['p', 'pin'],
     ['i', 'search'],
-    ['+/-', 'size'],
     ['esc', 'quit'],
   ],
   standard: [
     ['↑↓', 'move'],
     ['enter', 'switch'],
-    [`${ALT}+w`, 'close tab'],
-    [`${ALT}+p`, 'pin'],
+    [`${ALT_KEY}+w`, 'close tab'],
+    [`${ALT_KEY}+p`, 'pin'],
     ['esc', 'quit'],
   ],
 };
 
-/** In the toolbar popup, Escape always closes the search, and the size is fixed. */
-function getPopupHints(mode: KeyMode): Hint[] {
-  if (mode === 'insert') {
-    return [['↑↓', 'move'], ['enter', 'switch'], ['jk', 'normal mode'], ['esc', 'quit']];
+// In the toolbar popup, Escape always closes the search.
+const POPUP_INSERT_HINTS: Hint[] = [
+  ['↑↓', 'move'],
+  ['enter', 'switch'],
+  ['jk', 'normal mode'],
+  ['esc', 'quit'],
+];
+
+function getHints(mode: KeyMode, isPopup: boolean, helpOpen: boolean): Hint[] {
+  if (helpOpen) {
+    return [
+      [mode === 'standard' ? '↑↓' : 'j/k', 'scroll'],
+      [isPopup ? 'q' : 'esc', 'back'],
+    ];
   }
-  return HINTS[mode].filter(([, action]) => action !== 'size');
+  return isPopup && mode === 'insert' ? POPUP_INSERT_HINTS : HINTS[mode];
 }
 
 type StatusLineProps = {
   className?: string;
   mode: KeyMode;
   isPopup?: boolean;
+  helpOpen: boolean;
+  onHelpChange: (open: boolean) => void;
   onToggleKeybindings: () => void;
 };
 
-const StatusLine = ({ className, mode, isPopup = false, onToggleKeybindings }: StatusLineProps) => (
+const StatusLine = ({
+  className,
+  mode,
+  isPopup = false,
+  helpOpen,
+  onHelpChange,
+  onToggleKeybindings,
+}: StatusLineProps) => (
   <div
     className={cn(
       'flex items-center justify-between gap-4 px-1 font-mono text-[11px] leading-4 text-muted-foreground select-none',
@@ -61,11 +78,20 @@ const StatusLine = ({ className, mode, isPopup = false, onToggleKeybindings }: S
     </button>
     {/* Hints that don't fit wrap to a second row, which is cut off. */}
     <div className="flex h-4 flex-wrap justify-end gap-x-4 overflow-hidden whitespace-nowrap">
-      {(isPopup ? getPopupHints(mode) : HINTS[mode]).map(([keys, action]) => (
+      {getHints(mode, isPopup, helpOpen).map(([keys, action]) => (
         <span key={action}>
           <kbd className="font-mono text-primary">{keys}</kbd> {action}
         </span>
       ))}
+      {!helpOpen && mode !== 'insert' && (
+        <button
+          type="button"
+          onClick={() => onHelpChange(true)}
+          className="rounded-sm outline-none hover:text-foreground focus-visible:text-foreground focus-visible:underline"
+        >
+          <kbd className="font-mono text-primary">{mode === 'normal' ? 'g?' : 'click'}</kbd> all keys
+        </button>
+      )}
     </div>
   </div>
 );

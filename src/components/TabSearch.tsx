@@ -2,6 +2,7 @@ import { Command } from 'cmdk';
 import { GlobeIcon, PinIcon } from 'lucide-react';
 import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react';
 
+import Cheatsheet from '#components/Cheatsheet';
 import { useVimLine } from '#hooks/use-vim-line';
 import { getInsertAction, getStandardAction, isJk, type KeyMode } from '#lib/keymap';
 import type { BackgroundMessage, TabInfo, TabList } from '#lib/messages';
@@ -11,8 +12,11 @@ import { parseKeys, type ResizeCommand, type VimCommand } from '#lib/vim';
 
 type TabSearchProps = {
   className?: string;
+  isPopup?: boolean;
   mode: KeyMode;
   onModeChange: (mode: KeyMode) => void;
+  helpOpen: boolean;
+  onHelpChange: (open: boolean) => void;
   // Left out where the size is fixed.
   onResize?: (change: ResizeCommand['type']) => void;
   onClose: () => void;
@@ -20,13 +24,23 @@ type TabSearchProps = {
 
 const send = (message: BackgroundMessage) => browser.runtime.sendMessage(message);
 
-const TabSearch = ({ className, mode, onModeChange, onResize, onClose }: TabSearchProps) => {
+const TabSearch = ({
+  className,
+  isPopup = false,
+  mode,
+  onModeChange,
+  helpOpen,
+  onHelpChange,
+  onResize,
+  onClose,
+}: TabSearchProps) => {
   const [tabs, setTabs] = useState<TabInfo[] | null>(null);
   const vimLine = useVimLine(mode, onModeChange);
   const { inputRef, text: query } = vimLine;
   // The id of the highlighted tab, as a string because cmdk works with strings.
   const [selected, setSelected] = useState('');
   const listRef = useRef<HTMLDivElement>(null);
+  const helpRef = useRef<HTMLDivElement>(null);
   // Normal mode keys that don't make a full command yet, such as "d" or "2".
   const pendingKeys = useRef('');
   const previousInsertKey = useRef<globalThis.KeyboardEvent | null>(null);
@@ -46,9 +60,10 @@ const TabSearch = ({ className, mode, onModeChange, onResize, onClose }: TabSear
   }, []);
 
   useEffect(() => {
-    // The highlighted tab moves when it gets pinned, and can start below the pinned tabs.
+    // The highlighted tab moves when it gets pinned, and can start below the
+    // pinned tabs. Hiding the list for the help also resets its scroll position.
     scrollToTab(selected);
-  }, [tabs]);
+  }, [tabs, helpOpen]);
 
   useEffect(() => {
     const focusInput = () => inputRef.current?.focus();
@@ -57,8 +72,8 @@ const TabSearch = ({ className, mode, onModeChange, onResize, onClose }: TabSear
     // take the focus. The window gets it once the popup is visible.
     window.addEventListener('focus', focusInput);
     return () => window.removeEventListener('focus', focusInput);
-    // Also when the mode changes, because a click on it can take the focus.
-  }, [mode]);
+    // Also when the mode or the help changes, because a click on them takes the focus.
+  }, [mode, helpOpen]);
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: 0 });
@@ -126,6 +141,8 @@ const TabSearch = ({ className, mode, onModeChange, onResize, onClose }: TabSear
         return closeSelectedTab();
       case 'toggle-pin':
         return togglePinSelectedTab();
+      case 'help':
+        return onHelpChange(true);
       case 'grow':
       case 'shrink':
       case 'reset-size':
@@ -139,6 +156,8 @@ const TabSearch = ({ className, mode, onModeChange, onResize, onClose }: TabSear
     // Escape and letters belong to the input method while it is composing.
     if (event.nativeEvent.isComposing || event.keyCode === 229) return;
 
+    if (helpOpen) return handleHelpKey(event);
+
     switch (mode) {
       case 'normal':
         return handleNormalKey(event);
@@ -147,6 +166,53 @@ const TabSearch = ({ className, mode, onModeChange, onResize, onClose }: TabSear
       case 'standard':
         return handleStandardKey(event);
     }
+  }
+
+  /** While the keys are shown, the list behind them must not react. */
+  function handleHelpKey(event: KeyboardEvent) {
+    const { key, ctrlKey, altKey, metaKey } = event;
+    const help = helpRef.current;
+    if (!help || altKey || metaKey) return;
+
+    const line = 40;
+    const scroll = (top: number) => help.scrollBy({ top });
+
+    if (ctrlKey) {
+      // cmdk would move through the hidden list with the first four.
+      if (!['j', 'k', 'n', 'p', 'd', 'u'].includes(key)) return;
+      event.preventDefault();
+      if (key === 'd') scroll(help.clientHeight / 2);
+      if (key === 'u') scroll(-help.clientHeight / 2);
+      return;
+    }
+
+    switch (key) {
+      case 'j':
+      case 'ArrowDown':
+        scroll(line);
+        break;
+      case 'k':
+      case 'ArrowUp':
+        scroll(-line);
+        break;
+      case 'g':
+      case 'Home':
+        help.scrollTo({ top: 0 });
+        break;
+      case 'G':
+      case 'End':
+        help.scrollTo({ top: help.scrollHeight });
+        break;
+      case 'Escape':
+      case 'q':
+      case '?':
+        onHelpChange(false);
+        break;
+      default:
+        // Let keys such as Tab and F5 through.
+        if (key.length > 1 && key !== 'Enter') return;
+    }
+    event.preventDefault();
   }
 
   function handleInsertKey(event: KeyboardEvent) {
@@ -228,7 +294,7 @@ const TabSearch = ({ className, mode, onModeChange, onResize, onClose }: TabSear
           value={query}
           onValueChange={vimLine.setText}
           onClick={vimLine.moveToClick}
-          readOnly={mode === 'normal'}
+          readOnly={mode === 'normal' || helpOpen}
           placeholder="Search tabs"
           className="min-w-0 flex-1 bg-transparent caret-primary selection:bg-primary selection:text-background outline-none placeholder:text-muted-foreground"
         />
@@ -239,9 +305,13 @@ const TabSearch = ({ className, mode, onModeChange, onResize, onClose }: TabSear
         )}
       </div>
 
+      {helpOpen && <Cheatsheet ref={helpRef} mode={mode} isPopup={isPopup} />}
+
+      {/* Only hidden while the keys are shown, so that it keeps its selection. */}
       <Command.List
         ref={listRef}
         label="Tabs"
+        hidden={helpOpen}
         className="min-h-0 flex-1 scroll-py-1 overflow-y-auto overscroll-contain py-1 outline-none [scrollbar-color:var(--ring)_transparent] [scrollbar-width:thin]"
       >
         {tabs && (

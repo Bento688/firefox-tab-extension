@@ -1,0 +1,113 @@
+import type { Ref } from 'react';
+
+import type { KeyMode } from '#lib/keymap';
+import { ALT_KEY } from '#lib/platform';
+
+type Section = { title: string; keys: [keys: string, action: string][] };
+
+// The toolbar popup has a fixed size, and Escape always closes it.
+const getVimSections = (isPopup: boolean): Section[] => [
+  {
+    title: 'Tabs',
+    keys: [
+      ['j k', 'move down, up'],
+      ['gg G', 'first, last tab'],
+      ['5G', 'go to row 5'],
+      ['ctrl+d ctrl+u', 'half a page down, up'],
+      ['enter', 'switch to the tab'],
+      ['x', 'close the tab'],
+      ['p', 'pin or unpin'],
+    ],
+  },
+  {
+    title: 'Start typing',
+    keys: [
+      ['i a', 'before, after cursor'],
+      ['I A', 'at the start, end'],
+      ['cc', 'clear it first'],
+    ],
+  },
+  {
+    title: 'While typing',
+    keys: [
+      [isPopup ? 'jk ctrl+[' : 'esc jk ctrl+[', 'to normal mode'],
+      ['↑ ↓', 'move up, down'],
+      ['ctrl+w', 'delete a word'],
+      ['ctrl+u', 'delete to the start'],
+    ],
+  },
+  {
+    title: 'Edit the search',
+    keys: [
+      ['h l', 'left, right'],
+      ['w b e', 'word by word'],
+      ['0 ^ $', 'start, end'],
+      ['f t F T', 'jump to a letter'],
+      ['dd', 'clear the search'],
+      ['d c + move', 'like dw, ciw, d$'],
+      ['D C S s r', 'short forms'],
+      ['u ctrl+r', 'undo, redo'],
+      ['3j d2w', 'repeat a key'],
+    ],
+  },
+  {
+    title: 'Window',
+    keys: [
+      ...(isPopup ? [] : [['+ - =', 'change the size'] as [string, string]]),
+      ['click the mode', 'use standard keys'],
+      ['esc', 'quit'],
+    ],
+  },
+];
+
+const getStandardSections = (isPopup: boolean): Section[] => [
+  {
+    title: 'Tabs',
+    keys: [
+      ['↑ ↓', 'move up, down'],
+      ['home end', 'first, last tab'],
+      ['enter', 'switch to the tab'],
+      [`${ALT_KEY}+w`, 'close the tab'],
+      [`${ALT_KEY}+p`, 'pin or unpin the tab'],
+    ],
+  },
+  {
+    title: 'Window',
+    keys: [
+      ...(isPopup ? [] : [['drag an edge', 'change the size'] as [string, string]]),
+      ['click the mode', 'use Vim keys'],
+      ['esc', 'quit'],
+    ],
+  },
+];
+
+type CheatsheetProps = {
+  ref: Ref<HTMLDivElement>;
+  mode: KeyMode;
+  isPopup: boolean;
+};
+
+const Cheatsheet = ({ ref, mode, isPopup }: CheatsheetProps) => (
+  <div
+    ref={ref}
+    className="@container min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pt-2.5 [scrollbar-color:var(--ring)_transparent] [scrollbar-width:thin]"
+  >
+    <div className="gap-8 @min-[560px]:columns-2">
+      {(mode === 'standard' ? getStandardSections(isPopup) : getVimSections(isPopup)).map(({ title, keys }) => (
+        <section key={title} className="mb-2.5 break-inside-avoid">
+          <h2 className="mb-0.5 font-bold text-match">{title}</h2>
+          <dl className="grid grid-cols-[14ch_1fr] gap-x-2 text-[12px] leading-[18px]">
+            {keys.map(([key, action]) => (
+              <div key={key} className="contents">
+                <dt className="text-primary">{key}</dt>
+                <dd className="text-foreground">{action}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      ))}
+    </div>
+  </div>
+);
+
+export default Cheatsheet;

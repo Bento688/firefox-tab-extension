@@ -117,13 +117,14 @@ test('insert', () => {
   ]);
 });
 
-test('tab commands', () => {
+test('tab and window commands', () => {
   assert.deepEqual(parseKeys('j'), { type: 'down', count: 1 });
   assert.deepEqual(parseKeys('12k'), { type: 'up', count: 12 });
   assert.deepEqual(parseKeys('gg'), { type: 'first', row: undefined });
   assert.deepEqual(parseKeys('3G'), { type: 'last', row: 3 });
   assert.deepEqual(parseKeys('x'), { type: 'close-tab' });
   assert.deepEqual(parseKeys('p'), { type: 'toggle-pin' });
+  assert.deepEqual(parseKeys('g?'), { type: 'help' });
   assert.deepEqual(parseKeys('+'), { type: 'grow' });
   assert.deepEqual(parseKeys('-'), { type: 'shrink' });
   assert.deepEqual(parseKeys('='), { type: 'reset-size' });
