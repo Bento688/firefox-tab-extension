@@ -8,7 +8,8 @@ export default defineConfig({
     name: 'Tab Search',
     description: 'Search and manage browser tabs',
     // activeTab gives access to the current page only when the shortcut is pressed.
-    permissions: ['tabs', 'activeTab', 'scripting'],
+    // storage remembers the choice between Vim and standard keys.
+    permissions: ['tabs', 'activeTab', 'scripting', 'storage'],
     // The overlay loads its styles from inside the page. WXT adds this entry
     // itself only for content scripts that list the sites they run on.
     web_accessible_resources: [

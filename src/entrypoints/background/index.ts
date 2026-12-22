@@ -15,6 +15,10 @@ export default defineBackground(() => {
         return getTabs();
       case 'activate-tab':
         return activateTab(message.tabId);
+      case 'close-tab':
+        return browser.tabs.remove(message.tabId);
+      case 'pin-tab':
+        return browser.tabs.update(message.tabId, { pinned: message.pinned });
     }
   });
 });
@@ -77,6 +81,7 @@ async function getTabs(): Promise<TabInfo[]> {
       title: tab.title || tab.url || 'Untitled',
       url: tab.url ?? '',
       favIconUrl: tab.favIconUrl,
+      pinned: tab.pinned,
     }));
 }
 

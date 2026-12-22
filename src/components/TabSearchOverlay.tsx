@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
-import KeyHints from '#components/KeyHints';
+import StatusLine from '#components/StatusLine';
 import TabSearch from '#components/TabSearch';
+import { useKeyMode } from '#hooks/use-key-mode';
 import type { OverlayMessage } from '#lib/messages';
 
 const TabSearchOverlay = () => {
@@ -31,6 +32,7 @@ const TabSearchOverlay = () => {
 
 const OverlayDialog = ({ onClose }: { onClose: () => void }) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const { mode, setMode, toggleKeybindings } = useKeyMode();
 
   // A modal <dialog> sits above everything on the page (even fullscreen video),
   // and gives the focus back to the page when it closes.
@@ -57,9 +59,14 @@ const OverlayDialog = ({ onClose }: { onClose: () => void }) => {
       <div className="bg-background/98 p-2 pt-1">
         <fieldset className="min-w-0 rounded-md border border-ring/60">
           <legend className="mx-auto px-2 font-mono text-[13px] text-primary">Tabs</legend>
-          <TabSearch onClose={onClose} className="h-[min(420px,60vh)] overflow-hidden rounded-b-md" />
+          <TabSearch
+            className="h-[min(420px,60vh)] overflow-hidden rounded-b-md"
+            mode={mode}
+            onModeChange={setMode}
+            onClose={onClose}
+          />
         </fieldset>
-        <KeyHints className="pt-2" />
+        <StatusLine className="pt-2" mode={mode} onToggleKeybindings={toggleKeybindings} />
       </div>
     </dialog>
   );

@@ -10,7 +10,7 @@ const tabs = [
   { id: 3, title: 'GitHub - Pull requests', url: 'https://github.com/pulls' },
   { id: 4, title: 'Git documentation', url: 'https://git-scm.com/doc' },
   { id: 5, title: 'YouTube', url: 'https://www.youtube.com/' },
-];
+].map((tab) => ({ ...tab, pinned: false }));
 
 const search = (query: string) => searchTabs(tabs, query).map(({ tab }) => tab.id);
 
