@@ -5,6 +5,15 @@ import { ALT_KEY } from '#lib/platform';
 
 type Section = { title: string; keys: [keys: string, action: string][] };
 
+const SEARCH_SECTION: Section = {
+  title: 'Search words',
+  keys: [
+    ['!git', 'hide tabs with "git"'],
+    ["'git", 'exactly "git"'],
+    ['^git', 'starts with "git"'],
+  ],
+};
+
 // The toolbar popup has a fixed size, and Escape always closes it.
 const getVimSections = (isPopup: boolean): Section[] => [
   {
@@ -36,6 +45,7 @@ const getVimSections = (isPopup: boolean): Section[] => [
       ['ctrl+u', 'delete to the start'],
     ],
   },
+  SEARCH_SECTION,
   {
     title: 'Edit the search',
     keys: [
@@ -72,6 +82,7 @@ const getStandardSections = (isPopup: boolean): Section[] => [
       [`${ALT_KEY}+p`, 'pin or unpin the tab'],
     ],
   },
+  SEARCH_SECTION,
   {
     title: 'Window',
     keys: [
@@ -94,6 +105,15 @@ const Cheatsheet = ({ ref, mode, isPopup, onOpenSettings }: CheatsheetProps) => 
     ref={ref}
     className="@container min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pt-2.5 [scrollbar-color:var(--ring)_transparent] [scrollbar-width:thin]"
   >
+    {mode === 'standard' && (
+      <button
+        type="button"
+        onClick={onOpenSettings}
+        className="mb-2.5 rounded-sm text-[0.92em] text-primary underline underline-offset-4 outline-none hover:text-foreground focus-visible:text-foreground"
+      >
+        Open the settings
+      </button>
+    )}
     <div className="gap-8 @min-[43em]:columns-2">
       {(mode === 'standard' ? getStandardSections(isPopup) : getVimSections(isPopup)).map(({ title, keys }) => (
         <section key={title} className="mb-2.5 break-inside-avoid">
@@ -109,15 +129,6 @@ const Cheatsheet = ({ ref, mode, isPopup, onOpenSettings }: CheatsheetProps) => 
         </section>
       ))}
     </div>
-    {mode === 'standard' && (
-      <button
-        type="button"
-        onClick={onOpenSettings}
-        className="my-2 rounded-sm text-[0.92em] text-primary underline underline-offset-4 outline-none hover:text-foreground focus-visible:text-foreground"
-      >
-        Open the settings
-      </button>
-    )}
   </div>
 );
 

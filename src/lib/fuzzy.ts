@@ -55,18 +55,35 @@ export function fuzzyMatch(term: string, text: string): FuzzyMatch | null {
   const haystack = text.slice(0, MAX_TEXT_LENGTH);
   if (!term || term.length > haystack.length) return null;
 
-  // Letter by letter, because some letters get longer in lower case.
-  const needle = Array.from({ length: term.length }, (_, i) => term.charAt(i).toLowerCase());
-  const letters = Array.from({ length: haystack.length }, (_, i) => haystack.charAt(i).toLowerCase());
-
-  const placed = placeLetters(needle, letters, haystack);
+  const placed = placeLetters(toLetters(term), toLetters(haystack), haystack);
   if (placed && placed.score >= INSIDE_WORD_SCORE) return placed;
 
-  const start = letters.findIndex((_, at) => needle.every((letter, i) => letters[at + i] === letter));
-  if (start !== -1) return { score: INSIDE_WORD_SCORE, indices: needle.map((_, i) => start + i) };
-
-  return placed && placed.score >= MIN_SCORE ? placed : null;
+  return exactMatch(term, text) ?? (placed && placed.score >= MIN_SCORE ? placed : null);
 }
+
+/** Finds `term` in one piece, at the start of a word if possible. */
+export function exactMatch(term: string, text: string): FuzzyMatch | null {
+  const needle = toLetters(term);
+  const letters = toLetters(text.slice(0, MAX_TEXT_LENGTH));
+  let inside: FuzzyMatch | null = null;
+
+  for (let start = 0; start + needle.length <= letters.length; start++) {
+    if (!needle.every((letter, i) => letters[start + i] === letter)) continue;
+    const indices = needle.map((_, i) => start + i);
+    if (!WORD_CHAR.test(letters[start - 1] ?? '')) return { score: 1, indices };
+    inside ??= { score: INSIDE_WORD_SCORE, indices };
+  }
+  return inside;
+}
+
+/** Finds `term` at the very start of `text`. */
+export function prefixMatch(term: string, text: string): FuzzyMatch | null {
+  return exactMatch(term, text.slice(0, term.length));
+}
+
+// Letter by letter, because some letters get longer in lower case.
+const toLetters = (text: string) =>
+  Array.from({ length: text.length }, (_, i) => text.charAt(i).toLowerCase());
 
 function placeLetters(needle: string[], letters: string[], haystack: string): FuzzyMatch | null {
   const isWordChar = letters.map((letter) => WORD_CHAR.test(letter));

@@ -36,6 +36,36 @@ test('every word must match, in any order, in the title or the URL', () => {
   assert.deepEqual(search('git zzz'), []);
 });
 
+test("'word matches in one piece only", () => {
+  assert.deepEqual(search('gthb'), [3]);
+  assert.deepEqual(search("'gthb"), []);
+  assert.deepEqual(search("'git"), [3, 4, 2]);
+});
+
+test('^word matches at the start of the title or the URL', () => {
+  assert.deepEqual(search('^git'), [3, 4]);
+  assert.deepEqual(search('^mail'), [1]);
+  assert.deepEqual(search('^youtube.com'), [5]);
+  assert.deepEqual(search('^requests'), []);
+});
+
+test('!word hides the tabs that have it in one piece', () => {
+  assert.deepEqual(search('git !pull'), [4, 2]);
+  assert.deepEqual(search('!git'), [1, 5]);
+  assert.deepEqual(search('!example.com'), [3, 4, 5]);
+  assert.deepEqual(search('!^git'), [1, 2, 5]);
+  assert.deepEqual(search("!'git"), [1, 5]);
+  // A short form is too weak to hide a tab.
+  assert.deepEqual(search('!gthb'), [1, 2, 3, 4, 5]);
+});
+
+test('a sign without a word does nothing yet', () => {
+  for (const sign of ['!', "'", '^', '!^', "!'"]) {
+    assert.deepEqual(search(sign), [1, 2, 3, 4, 5]);
+    assert.deepEqual(search(`git ${sign}`), [3, 4, 2]);
+  }
+});
+
 test('letters scattered over unrelated words do not match', () => {
   assert.equal(fuzzyMatch('doc', 'Digital clocks'), null);
   assert.equal(fuzzyMatch('git', 'Google Images of the Taj Mahal'), null);
