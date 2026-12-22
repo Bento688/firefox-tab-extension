@@ -70,6 +70,8 @@ export function useVimLine(mode: KeyMode, onModeChange: (mode: KeyMode) => void)
   function deleteBeforeCaret(amount: 'word' | 'all') {
     const caret = inputRef.current?.selectionStart ?? text.length;
     const start = amount === 'word' ? wordStartBefore(text, caret) : 0;
+    // Without a change, nextCaret would stay set and move the cursor while typing.
+    if (start === caret) return;
     const next = deleteRange(line, start, caret);
     nextCaret.current = next.cursor;
     setText(next.text);
