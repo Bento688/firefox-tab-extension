@@ -14,11 +14,27 @@ Press Ctrl+Space on any page, type a few letters, and press Enter. That's it.
 - Closes, reopens, and pins tabs without leaving the search.
 - Vim keys by default, or standard keys if you prefer them. The mouse works too.
 - Choose from 12 themes, such as Everforest, Gruvbox, Catppuccin, and Tokyo Night.
-- Change the size, the text size, and the shortcut in the settings.
+- Change the size, the text size, and the shortcut in the settings, or hide the key hints.
 
 Firefox blocks extensions on some pages, such as new tabs and settings. There, the search opens at the toolbar.
 
 Tab Telescope does not collect or send any data. Your settings stay in Firefox.
+
+## Release notes for 0.1.1
+
+New
+- Recently closed tabs show below the open ones. Press Enter to reopen one, or X to reopen it and stay in the search.
+- 12 themes, such as Everforest, Gruvbox, Catppuccin, and Tokyo Night.
+- Search signs: !git hides tabs with "git", 'git finds exactly "git", and ^git finds titles or addresses that start with "git".
+- A minimal bottom line without key hints. You can turn it on in the settings.
+- A new icon.
+
+Fixed
+- Vimium and similar extensions no longer take the keys that you type in the search.
+- Letters keep their order after Ctrl+U or Ctrl+W in an empty search.
+- You can continue to type after you drag an edge to change the size.
+
+This version needs one new permission, "Access recently closed tabs", to show and reopen closed tabs.
 
 ## Form
 
@@ -39,5 +55,7 @@ Permissions:
 - activeTab and scripting: show the search on the current page when the user presses the shortcut. The extension has no access to pages before that.
 - sessions: show recently closed tabs in the search, and reopen them when the user asks for it.
 - storage: save the settings (keys, theme, size, text size).
+
+The search is a page of the extension (overlay.html) in a frame on the web page, so that other extensions, such as Vimium, don't take its keys. It only shows its content in the frame that the extension added itself.
 
 The innerHTML warnings come from bundled libraries (React). The extension's own code does not use innerHTML.

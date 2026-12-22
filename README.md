@@ -49,7 +49,7 @@ npm run build:firefox
 
 Then open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on**, and select `.output/firefox-mv3/manifest.json`. Firefox removes it when you close the browser.
 
-To build the store package, run `npm ci` and `npm run zip:firefox`. The unpacked result is in `.output/firefox-mv3/`. Version 0.1.0 was built with Node.js 22.19.0 and npm 11.8.0 on macOS.
+To build the store package, run `npm ci` and `npm run zip:firefox`. The unpacked result is in `.output/firefox-mv3/`. Version 0.1.1 was built with Node.js 22.19.0 and npm 11.8.0 on macOS.
 
 ## Good to know
 
