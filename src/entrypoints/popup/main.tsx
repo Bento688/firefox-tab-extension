@@ -5,13 +5,14 @@ import TabSearch from '#components/TabSearch';
 import { useKeyMode } from '#hooks/use-key-mode';
 import { usePageTheme } from '#hooks/use-page-theme';
 import { useSetting } from '#hooks/use-setting';
-import { DEFAULT_FONT_SIZE, fontSizeSetting } from '#lib/settings';
+import { DEFAULT_FONT_SIZE, fontSizeSetting, minimalSetting } from '#lib/settings';
 
 import '../../assets/tailwind.css';
 
 const Popup = () => {
   const { mode, setMode, helpOpen, setHelpOpen, toggleKeybindings } = useKeyMode();
   const [fontSize] = useSetting(fontSizeSetting);
+  const [minimal] = useSetting(minimalSetting);
   usePageTheme();
 
   return (
@@ -34,6 +35,8 @@ const Popup = () => {
         className="border-t px-3 py-1.5"
         mode={mode}
         isPopup
+        // Until the setting is loaded, so that the hints don't flash.
+        minimal={minimal ?? true}
         helpOpen={helpOpen}
         onHelpChange={setHelpOpen}
         onToggleKeybindings={toggleKeybindings}

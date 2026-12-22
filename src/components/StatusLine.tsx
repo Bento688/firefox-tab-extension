@@ -49,6 +49,8 @@ type StatusLineProps = {
   className?: string;
   mode: KeyMode;
   isPopup?: boolean;
+  // Without the key hints.
+  minimal: boolean;
   helpOpen: boolean;
   onHelpChange: (open: boolean) => void;
   onToggleKeybindings: () => void;
@@ -58,6 +60,7 @@ const StatusLine = ({
   className,
   mode,
   isPopup = false,
+  minimal,
   helpOpen,
   onHelpChange,
   onToggleKeybindings,
@@ -78,19 +81,28 @@ const StatusLine = ({
     </button>
     {/* Hints that don't fit wrap to a second row, which is cut off. */}
     <div className="flex h-[1.45em] min-w-0 flex-1 flex-wrap justify-end gap-x-4 overflow-hidden whitespace-nowrap">
-      {getHints(mode, isPopup, helpOpen).map(([keys, action]) => (
-        <span key={action}>
-          <kbd className="font-mono text-primary">{keys}</kbd> {action}
-        </span>
-      ))}
+      {/* The help keeps its hints, because they tell how to leave it. */}
+      {(!minimal || helpOpen) &&
+        getHints(mode, isPopup, helpOpen).map(([keys, action]) => (
+          <span key={action}>
+            <kbd className="font-mono text-primary">{keys}</kbd> {action}
+          </span>
+        ))}
     </div>
     {!helpOpen && mode !== 'insert' && (
       <button
         type="button"
+        title="Show all keys"
         onClick={() => onHelpChange(true)}
         className="shrink-0 rounded-sm outline-none hover:text-foreground focus-visible:text-foreground focus-visible:underline"
       >
-        <kbd className="font-mono text-primary">{mode === 'normal' ? 'g?' : 'click'}</kbd> all keys
+        {minimal ? (
+          <span className="text-primary">{mode === 'normal' ? 'g?' : 'all keys'}</span>
+        ) : (
+          <>
+            <kbd className="font-mono text-primary">{mode === 'normal' ? 'g?' : 'click'}</kbd> all keys
+          </>
+        )}
       </button>
     )}
   </div>

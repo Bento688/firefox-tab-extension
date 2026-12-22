@@ -7,7 +7,7 @@ import { useKeyMode } from '#hooks/use-key-mode';
 import { overlayStyle, useOverlaySize } from '#hooks/use-overlay-size';
 import { useSetting } from '#hooks/use-setting';
 import type { BackgroundMessage, FrameMessage } from '#lib/messages';
-import { fontSizeSetting, type Size, type Theme, themeSetting } from '#lib/settings';
+import { fontSizeSetting, minimalSetting, type Size, type Theme, themeSetting } from '#lib/settings';
 import type { ResizeCommand } from '#lib/vim';
 
 // How much one key press changes the size, in pixels.
@@ -19,6 +19,7 @@ const TabSearchOverlay = () => {
   const { size, resize, resetSize } = useOverlaySize();
   const [fontSize] = useSetting(fontSizeSetting);
   const [theme] = useSetting(themeSetting);
+  const [minimal] = useSetting(minimalSetting);
 
   useEffect(() => {
     function handleMessage(event: MessageEvent<FrameMessage>) {
@@ -35,12 +36,13 @@ const TabSearchOverlay = () => {
     browser.runtime.sendMessage(message);
   }
 
-  if (!open || !size || !fontSize || !theme) return null;
+  if (!open || !size || !fontSize || !theme || minimal === null) return null;
   return (
     <OverlayDialog
       size={size}
       fontSize={fontSize}
       theme={theme}
+      minimal={minimal}
       onResize={resize}
       onResetSize={resetSize}
       onClose={close}
@@ -52,6 +54,7 @@ type OverlayDialogProps = {
   size: Size;
   fontSize: number;
   theme: Theme;
+  minimal: boolean;
   onResize: (size: Size) => void;
   onResetSize: () => void;
   onClose: () => void;
@@ -61,6 +64,7 @@ const OverlayDialog = ({
   size,
   fontSize,
   theme,
+  minimal,
   onResize,
   onResetSize,
   onClose,
@@ -129,6 +133,7 @@ const OverlayDialog = ({
         <StatusLine
           className="shrink-0 pt-2"
           mode={mode}
+          minimal={minimal}
           helpOpen={helpOpen}
           onHelpChange={setHelpOpen}
           onToggleKeybindings={toggleKeybindings}

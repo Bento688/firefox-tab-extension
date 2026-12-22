@@ -28,6 +28,11 @@ export const themeSetting = storage.defineItem<Theme>('local:theme', {
   fallback: 'everforest',
 });
 
+// Hides the key hints at the bottom of the search.
+export const minimalSetting = storage.defineItem<boolean>('local:minimal', {
+  fallback: false,
+});
+
 export type Size = { width: number; height: number };
 
 export const SIZE_PRESETS = {

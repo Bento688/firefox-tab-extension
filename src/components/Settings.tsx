@@ -7,6 +7,7 @@ import {
   fontSizeSetting,
   type Keybindings,
   keybindingsSetting,
+  minimalSetting,
   overlaySizeSetting,
   SIZE_PRESETS,
   type Size,
@@ -21,6 +22,7 @@ const Settings = () => (
     <ThemeSection />
     <SizeSection />
     <TextSizeSection />
+    <BottomLineSection />
     <ShortcutSection />
     <p className="text-muted-foreground">Changes are saved right away.</p>
   </main>
@@ -207,6 +209,28 @@ const TextSizeSection = () => {
           onSelect: () => setFontSize(option),
         }))}
       />
+    </Section>
+  );
+};
+
+const BottomLineSection = () => {
+  const [minimal, setMinimal] = useSetting(minimalSetting);
+  if (minimal === null) return null;
+
+  return (
+    <Section title="Bottom line">
+      <div className="pt-2">
+        <Choices
+          name="bottom-line"
+          choices={[
+            { label: 'Key hints', checked: !minimal, onSelect: () => setMinimal(false) },
+            { label: 'Minimal', checked: minimal, onSelect: () => setMinimal(true) },
+          ]}
+        />
+      </div>
+      <p className="mt-3 px-2 text-muted-foreground">
+        Minimal shows only the mode, and g? for the list of all keys.
+      </p>
     </Section>
   );
 };
