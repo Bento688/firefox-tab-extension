@@ -160,7 +160,8 @@ const SizeSection = () => {
         }))}
       />
       <p className="mt-3 px-2 text-muted-foreground">
-        {size.width} × {size.height} px. For another size, drag the edges of the search.
+        {size.width} × {size.height} px, or less in a small window. For another size, drag the edges of
+        the search.
       </p>
     </Section>
   );
@@ -181,7 +182,7 @@ const SizePreview = ({ size }: { size: Size }) => {
           width: `${(size.width / availWidth) * 100}%`,
           height: `${(size.height / availHeight) * 100}%`,
         }}
-        className="max-h-full max-w-full rounded-sm border border-primary bg-background"
+        className="max-h-4/5 max-w-4/5 rounded-sm border border-primary bg-background"
       />
     </div>
   );

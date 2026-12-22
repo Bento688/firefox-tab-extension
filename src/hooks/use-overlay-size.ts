@@ -1,6 +1,7 @@
 import { useSetting } from '#hooks/use-setting';
 import {
   DEFAULT_SIZE,
+  MAX_WINDOW_SHARE,
   MIN_SIZE,
   OVERLAY_MARGIN,
   overlaySizeSetting,
@@ -16,18 +17,21 @@ export function useOverlaySize() {
 }
 
 function clampToWindow({ width, height }: Size): Size {
-  const clamp = (value: number, min: number, max: number) =>
-    Math.round(Math.max(min, Math.min(value, max)));
+  const clamp = (value: number, min: number, defaultValue: number, space: number) => {
+    const max = Math.min(space - 2 * OVERLAY_MARGIN, Math.max(space * MAX_WINDOW_SHARE, defaultValue));
+    return Math.round(Math.max(min, Math.min(value, max)));
+  };
   return {
-    width: clamp(width, MIN_SIZE.width, window.innerWidth - 2 * OVERLAY_MARGIN),
-    height: clamp(height, MIN_SIZE.height, window.innerHeight - 2 * OVERLAY_MARGIN),
+    width: clamp(width, MIN_SIZE.width, DEFAULT_SIZE.width, window.innerWidth),
+    height: clamp(height, MIN_SIZE.height, DEFAULT_SIZE.height, window.innerHeight),
   };
 }
 
-/** Keeps the overlay inside the window, also when the window is smaller than the saved size. */
+/** The same limits in CSS, because the window can be smaller than when the size was saved. */
 export function overlayStyle({ width, height }: Size) {
+  const share = 100 * MAX_WINDOW_SHARE;
   return {
-    width: `min(${width}px, calc(100vw - ${2 * OVERLAY_MARGIN}px))`,
-    height: `min(${height}px, calc(100vh - ${2 * OVERLAY_MARGIN}px))`,
+    width: `min(${width}px, 100vw - ${2 * OVERLAY_MARGIN}px, max(${share}vw, ${DEFAULT_SIZE.width}px))`,
+    height: `min(${height}px, 100vh - ${2 * OVERLAY_MARGIN}px, max(${share}vh, ${DEFAULT_SIZE.height}px))`,
   };
 }

@@ -33,6 +33,7 @@ Fixed
 - Vimium and similar extensions no longer take the keys that you type in the search.
 - Letters keep their order after Ctrl+U or Ctrl+W in an empty search.
 - You can continue to type after you drag an edge to change the size.
+- A large search no longer covers the full page on a small screen.
 
 This version needs one new permission, "Access recently closed tabs", to show and reopen closed tabs.
 

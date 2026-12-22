@@ -46,6 +46,8 @@ export const DEFAULT_SIZE: Size = SIZE_PRESETS.M;
 export const MIN_SIZE: Size = { width: 400, height: 200 };
 // Space that always stays free around the overlay.
 export const OVERLAY_MARGIN = 16;
+// A size above the default one covers at most this part of the window.
+export const MAX_WINDOW_SHARE = 0.8;
 
 export const overlaySizeSetting = storage.defineItem<Size>('local:overlaySize', {
   fallback: DEFAULT_SIZE,
