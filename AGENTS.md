@@ -2,7 +2,7 @@
 
 ## Product
 
-- A keyboard-first tab switcher that also works with the mouse: search open tabs and jump to one. Inspired by the "Tab Search" extension, Vimium's `T` command, the AltTab macOS app, and Neovim Telescope.
+- "Tab Telescope" is a keyboard-first tab switcher that also works with the mouse: search open tabs and jump to one. Inspired by the "Tab Search" extension, Vimium's `T` command, the AltTab macOS app, and Neovim Telescope.
 - Works: fuzzy search over title and URL, Enter or click to switch, close and pin tabs. Two key setups: Vim (default; opens in insert mode) and standard. Clicking the mode label at the bottom left switches between them. Lists tabs from all windows, pinned tabs first, then most recently used, with the current tab last. The highlight starts on the previously used tab, so the shortcut and Enter go back to it. Firefox first, Chrome later.
 - Publishing to the Firefox Add-ons store is a possible goal, so keep permissions small.
 
@@ -24,6 +24,7 @@
 - Use npm; `package-lock.json` is authoritative. `npm ci` runs `wxt prepare` through `postinstall`.
 - Run `npm run compile` for TypeScript and `npm run build:firefox` for the production Firefox MV3 build. Run `npm test` for the search and key logic (Node's built-in test runner; imports between tested files need relative `.ts` paths). There is no linter, formatter, or CI workflow.
 - Use `npm run dev:firefox` for a temporary Firefox profile with the extension loaded. WXT defaults Firefox to MV2, so keep the explicit `--mv3` flags in package scripts.
+- `npm run zip:firefox` makes the two files for the Firefox Add-ons store: the extension and its source. Mozilla rebuilds the source and allows no differences, so Tailwind reads class names only from `src/`. The store texts and images are in `docs/store/`.
 - Inspect the generated manifest at `.output/firefox-mv3/manifest.json`; there is no hand-written manifest.
 
 ## UI Tooling
@@ -38,4 +39,3 @@
 ## Possible Next Steps
 
 - Chrome support: PNG icons, and a check of `runtime.onMessage` listeners that return promises.
-- Add-ons store listing: screenshots and a privacy note.

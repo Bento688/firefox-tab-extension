@@ -1,8 +1,8 @@
-# Tab Search
+# Tab Telescope
 
 Find and switch Firefox tabs from the keyboard. Inspired by Neovim's Telescope.
 
-![Tab Search open over a web page](docs/screenshot.png)
+![Tab Telescope open over a web page](docs/screenshot.png)
 
 ## Use
 
@@ -29,7 +29,7 @@ In the settings, you can change the keys, the size, the text size, and the short
 
 ## Install
 
-Tab Search is not in the Firefox Add-ons store yet. You need Firefox 149 or later, and [Node.js](https://nodejs.org).
+Tab Telescope is not in the Firefox Add-ons store yet. You need Firefox 149 or later, and [Node.js](https://nodejs.org).
 
 ```sh
 git clone https://github.com/Bento688/firefox-tab-extension.git
@@ -40,10 +40,12 @@ npm run build:firefox
 
 Then open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on**, and select `.output/firefox-mv3/manifest.json`. Firefox removes it when you close the browser.
 
+To build the store package, run `npm ci` and `npm run zip:firefox`. The unpacked result is in `.output/firefox-mv3/`. Version 0.1.0 was built with Node.js 22.19.0 and npm 11.8.0 on macOS.
+
 ## Good to know
 
 - Firefox blocks extensions on some pages, such as new tabs and settings. There, the search opens at the toolbar.
-- Tab Search does not collect or send any data.
+- Tab Telescope does not collect or send any data.
 
 ## License
 

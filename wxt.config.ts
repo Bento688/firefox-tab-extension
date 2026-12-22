@@ -5,8 +5,8 @@ export default defineConfig({
   modules: ['@wxt-dev/module-react'],
   manifestVersion: 3,
   manifest: {
-    name: 'Tab Search',
-    description: 'Search and manage browser tabs',
+    name: 'Tab Telescope',
+    description: 'Find and switch tabs from the keyboard, with fuzzy search and optional Vim keys.',
     // activeTab gives access to the current page only when the shortcut is pressed.
     // storage remembers the choice between Vim and standard keys.
     permissions: ['tabs', 'activeTab', 'scripting', 'storage'],
@@ -17,7 +17,7 @@ export default defineConfig({
     ],
     icons: { 48: 'icon.svg' },
     action: {
-      default_title: 'Tab Search',
+      default_title: 'Tab Telescope',
       default_icon: 'icon.svg',
     },
     browser_specific_settings: {
@@ -34,11 +34,15 @@ export default defineConfig({
           default: 'Ctrl+Space',
           mac: 'MacCtrl+Space'
         },
-        description: 'Toggle Tab Search',
+        description: 'Toggle Tab Telescope',
       },
     },
   },
   srcDir: 'src',
+  zip: {
+    // Mozilla only needs what the build uses.
+    excludeSources: ['lessons/**', 'docs/**', 'AGENTS.md'],
+  },
   vite: () => ({
     plugins: [tailwindcss()],
   }),

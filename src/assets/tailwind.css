@@ -1,4 +1,6 @@
-@import "tailwindcss";
+/* Only read class names from src/. Mozilla rebuilds the extension from a copy
+   of the source, and other files there would change the result. */
+@import "tailwindcss" source("..");
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 

@@ -94,7 +94,7 @@ const OverlayDialog = ({
   return (
     <dialog
       ref={dialogRef}
-      aria-label="Tab Search"
+      aria-label="Tab Telescope"
       onCancel={(event) => {
         event.preventDefault();
         onClose();

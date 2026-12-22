@@ -13,7 +13,7 @@ import {
 
 const Settings = () => (
   <main className="mx-auto flex max-w-[640px] flex-col gap-6 px-4 py-12 font-mono text-[13px] leading-5 text-foreground">
-    <h1 className="text-[18px] font-bold text-primary">&gt; Tab Search settings</h1>
+    <h1 className="text-[18px] font-bold text-primary">&gt; Tab Telescope settings</h1>
     <KeysSection />
     <SizeSection />
     <TextSizeSection />
@@ -158,7 +158,7 @@ const TextSizeSection = () => {
         style={{ fontSize }}
         className="mx-2 my-3 flex h-12 items-center justify-between gap-4 rounded-md border bg-card px-3 whitespace-nowrap"
       >
-        <span>Tab Search</span>
+        <span>Tab Telescope</span>
         <span className="text-muted-foreground">example.com</span>
       </div>
       <Choices
