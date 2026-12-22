@@ -44,6 +44,11 @@ test('standard mode needs Alt, also when the Mac types a symbol', () => {
   assert.equal(getStandardAction(press('Escape')), null);
   assert.equal(getStandardAction(press('w', { altKey: true, code: 'KeyW' })), 'close-tab');
   assert.equal(getStandardAction(press('∑', { altKey: true, code: 'KeyW' })), 'close-tab');
+  assert.equal(
+    getStandardAction(press('W', { altKey: true, shiftKey: true, code: 'KeyW' })),
+    'reopen-tab',
+  );
+  assert.equal(getStandardAction(press('P', { altKey: true, shiftKey: true, code: 'KeyP' })), null);
   assert.equal(getStandardAction(press('π', { altKey: true, code: 'KeyP' })), 'toggle-pin');
   assert.equal(getStandardAction(press('w', { altKey: true, ctrlKey: true })), null);
 });

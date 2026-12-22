@@ -25,6 +25,7 @@ export type TabCommand =
   // `row` starts at 1. Without it, the command goes to the first or last tab.
   | { type: 'first' | 'last'; row?: number }
   | { type: 'close-tab' }
+  | { type: 'reopen-tab' }
   | { type: 'toggle-pin' };
 
 export type PageCommand = { type: 'help' | 'settings' };
@@ -61,6 +62,8 @@ export function parseKeys(keys: string): VimCommand | 'incomplete' | null {
       return { type: 'last', row: count };
     case 'x':
       return { type: 'close-tab' };
+    case 'X':
+      return { type: 'reopen-tab' };
     case 'p':
       return { type: 'toggle-pin' };
     case 'u':

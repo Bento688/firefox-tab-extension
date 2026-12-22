@@ -47,11 +47,13 @@ function isPlain(press: KeyPress, key: string) {
   return press.key === key && !press.altKey && !press.ctrlKey && !press.metaKey;
 }
 
-export type StandardAction = 'close-tab' | 'toggle-pin';
+export type StandardAction = 'close-tab' | 'reopen-tab' | 'toggle-pin';
 
 export function getStandardAction(press: KeyPress): StandardAction | null {
-  if (!press.altKey || press.ctrlKey || press.metaKey || press.shiftKey) return null;
-  switch (letterOf(press)) {
+  if (!press.altKey || press.ctrlKey || press.metaKey) return null;
+  const letter = letterOf(press);
+  if (press.shiftKey) return letter === 'w' ? 'reopen-tab' : null;
+  switch (letter) {
     case 'w':
       return 'close-tab';
     case 'p':

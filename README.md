@@ -25,6 +25,7 @@ To go back to your previous tab, press `Ctrl+Space` and then `Enter`.
 | Move | `j` `k` | `↑` `↓` |
 | Switch to the tab | `Enter` | `Enter` |
 | Close the tab | `x` | `Alt+W` |
+| Reopen a closed tab | `X` | `Alt+Shift+W` |
 | Pin or unpin the tab | `p` | `Alt+P` |
 | Show all keys | `g?` | click "all keys" |
 | Open the settings | `gs` | in "all keys" |

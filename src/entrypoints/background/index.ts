@@ -17,6 +17,8 @@ export default defineBackground(() => {
         return activateTab(message.tabId);
       case 'close-tab':
         return browser.tabs.remove(message.tabId);
+      case 'reopen-tab':
+        return reopenTab();
       case 'pin-tab':
         return browser.tabs.update(message.tabId, { pinned: message.pinned });
       case 'open-settings':
@@ -91,6 +93,21 @@ async function getTabs(): Promise<TabList> {
         pinned: tab.pinned,
       })),
   };
+}
+
+/** Brings back the tab that was closed last, with its history. */
+async function reopenTab() {
+  const [closed, [current]] = await Promise.all([
+    browser.sessions.getRecentlyClosed(),
+    browser.tabs.query({ active: true, lastFocusedWindow: true }),
+  ]);
+  // The list also has closed windows.
+  const sessionId = closed.find(({ tab }) => tab)?.tab?.sessionId;
+  if (!sessionId) return;
+  const session = await browser.sessions.restore(sessionId);
+  // Firefox switches to the restored tab, but the search is open in this one.
+  if (current?.id) await browser.tabs.update(current.id, { active: true });
+  return session.tab?.id;
 }
 
 async function activateTab(tabId: number) {

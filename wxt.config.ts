@@ -8,8 +8,8 @@ export default defineConfig({
     name: 'Tab Telescope',
     description: 'Find and switch tabs from the keyboard, with fuzzy search and optional Vim keys.',
     // activeTab gives access to the current page only when the shortcut is pressed.
-    // storage remembers the choice between Vim and standard keys.
-    permissions: ['tabs', 'activeTab', 'scripting', 'storage'],
+    // storage remembers the settings, and sessions reopens closed tabs.
+    permissions: ['tabs', 'activeTab', 'scripting', 'storage', 'sessions'],
     // The overlay loads its styles from inside the page. WXT adds this entry
     // itself only for content scripts that list the sites they run on.
     web_accessible_resources: [

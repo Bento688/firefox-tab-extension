@@ -127,6 +127,15 @@ const TabSearch = ({
     send({ type: 'close-tab', tabId: result.tab.id }).finally(reloadTabs);
   }
 
+  async function reopenTab() {
+    const tabId: number | undefined = await send({ type: 'reopen-tab' });
+    const list = await getTabs();
+    setTabs(list.tabs);
+    // The search can hide the tab, and then the highlight must stay where it is.
+    const [result] = searchTabs(list.tabs.filter((tab) => tab.id === tabId), query);
+    if (result) setSelected(String(result.tab.id));
+  }
+
   function togglePinSelectedTab() {
     const tab = results[selectedIndex()]?.tab;
     if (tab) send({ type: 'pin-tab', tabId: tab.id, pinned: !tab.pinned }).finally(reloadTabs);
@@ -144,6 +153,8 @@ const TabSearch = ({
         return select(results[Math.min(command.row ?? results.length, results.length) - 1]);
       case 'close-tab':
         return closeSelectedTab();
+      case 'reopen-tab':
+        return reopenTab();
       case 'toggle-pin':
         return togglePinSelectedTab();
       case 'help':
@@ -355,7 +366,7 @@ const TabSearch = ({
 
 /** Holding a key down must not close a whole row of tabs. */
 const isRepeatedTabAction = (event: KeyboardEvent, action: string) =>
-  event.repeat && (action === 'close-tab' || action === 'toggle-pin');
+  event.repeat && ['close-tab', 'reopen-tab', 'toggle-pin'].includes(action);
 
 const TabIcon = ({ url }: { url?: string }) => {
   const [failed, setFailed] = useState(false);

@@ -10,7 +10,7 @@ Press Ctrl+Space on any page, type a few letters, and press Enter. That's it.
 
 - Searches titles and addresses in all windows. Short forms work: "ghpr" finds "GitHub - Pull requests".
 - Lists pinned tabs first, then the ones you used last. Ctrl+Space and Enter takes you back to your previous tab.
-- Closes and pins tabs without leaving the search.
+- Closes, reopens, and pins tabs without leaving the search.
 - Vim keys by default, or standard keys if you prefer them. The mouse works too.
 - Change the size, the text size, and the shortcut in the settings.
 
@@ -35,6 +35,7 @@ Build: Node.js 22.19.0, npm 11.8.0, macOS (no other tools). Run "npm ci" and "np
 Permissions:
 - tabs: read the titles and addresses of the open tabs, to list and search them.
 - activeTab and scripting: show the search on the current page when the user presses the shortcut. The extension has no access to pages before that.
+- sessions: reopen the tab that was closed last, when the user presses the key for it.
 - storage: save the settings (keys, size, text size).
 
 The innerHTML warnings come from bundled libraries (React). The extension's own code does not use innerHTML.

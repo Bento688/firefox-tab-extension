@@ -20,5 +20,7 @@ export type BackgroundMessage =
   | { type: 'get-tabs' }
   | { type: 'activate-tab'; tabId: number }
   | { type: 'close-tab'; tabId: number }
+  // Answers with the id of the tab, or nothing when no tab was closed.
+  | { type: 'reopen-tab' }
   | { type: 'pin-tab'; tabId: number; pinned: boolean }
   | { type: 'open-settings' };
