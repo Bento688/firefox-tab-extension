@@ -1,31 +1,32 @@
 import ReactDOM from 'react-dom/client';
 
-import { Command, CommandInput } from '#components/ui/command';
+import TabSearchOverlay from '#components/TabSearchOverlay';
 
 import '../../assets/tailwind.css';
-import '../../components/TabSearch.tsx'
-import TabSearch from '../../components/TabSearch.tsx';
 
 export default defineContentScript({
-  matches: ['<all_urls>'],
+  // Added by the background when the shortcut is pressed, so the extension
+  // doesn't need access to every website.
+  registration: 'runtime',
   cssInjectionMode: 'ui',
 
   async main(ctx) {
     const ui = await createShadowRootUi(ctx, {
       name: 'tab-search',
       position: 'inline',
-      anchor: 'body',
-      append: 'first',
-      onMount: (container, shadow) => {
-        shadow.host.classList.add('dark');
-
+      anchor: 'html',
+      // Keeps tab titles and URLs hidden from the page's own scripts.
+      mode: 'closed',
+      // Keeps typing from triggering the page's keyboard shortcuts.
+      isolateEvents: true,
+      onMount: (container) => {
         const app = document.createElement('div');
+        // Not on the shadow host: the page's own `.dark` styles would apply there.
+        app.classList.add('dark');
         container.append(app);
 
         const root = ReactDOM.createRoot(app);
-        root.render(
-          <TabSearch />
-        );
+        root.render(<TabSearchOverlay />);
         return root;
       },
       onRemove: (root) => root?.unmount(),

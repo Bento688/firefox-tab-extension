@@ -1,23 +1,88 @@
-// listener for the main keyboard shortcut.
-import { browser } from "wxt/browser";
+import { browser } from 'wxt/browser';
 
-import constants from "../../lib/constants.ts"
+import type { BackgroundMessage, OverlayMessage, TabInfo } from '#lib/messages';
 
 export default defineBackground(() => {
-  // executed when background is loaded
   browser.commands.onCommand.addListener((command, tab) => {
-    if (command === "toggle-tab-search") {
-      if (!tab?.id) return;
-      browser.tabs.sendMessage(
-        tab.id,
-        {
-          action: constants.TOGGLE_EVENT,
-          payload: {
-            message: "open"
-          }
-        }
-      )
+    if (command === 'toggle-tab-search' && tab?.id) {
+      return toggleTabSearch(tab.id);
     }
-  })
+  });
+
+  browser.runtime.onMessage.addListener((message: BackgroundMessage) => {
+    switch (message.type) {
+      case 'get-tabs':
+        return getTabs();
+      case 'activate-tab':
+        return activateTab(message.tabId);
+    }
+  });
 });
 
+async function toggleTabSearch(tabId: number) {
+  const popup = browser.extension.getViews({ type: 'popup' })[0] as typeof globalThis | undefined;
+  if (popup) {
+    popup.close();
+    return;
+  }
+
+  try {
+    const message: OverlayMessage = { type: 'toggle-overlay' };
+    await browser.tabs.sendMessage(tabId, message);
+    return;
+  } catch {
+    // This page has no overlay yet. It is added on first use, so pages where
+    // the shortcut is never pressed don't load it.
+  }
+
+  if (!(await injectOverlay(tabId))) {
+    await browser.action.openPopup();
+  }
+}
+
+/**
+ * Returns false on pages where Firefox blocks scripts, such as about: pages and
+ * the add-ons store.
+ */
+async function injectOverlay(tabId: number) {
+  try {
+    const [result] = await browser.scripting.executeScript({
+      target: { tabId },
+      files: ['/content-scripts/tab-search.js'],
+      injectImmediately: true,
+    });
+    // Some about: pages give an empty result instead of an error.
+    return Boolean(result);
+  } catch {
+    return false;
+  }
+}
+
+/** Most recently used first, with the current tab last. */
+async function getTabs(): Promise<TabInfo[]> {
+  const [tabs, [current]] = await Promise.all([
+    browser.tabs.query({}),
+    browser.tabs.query({ active: true, lastFocusedWindow: true }),
+  ]);
+
+  return tabs
+    .filter((tab) => tab.id !== undefined && !(tab as { hidden?: boolean }).hidden)
+    .sort((a, b) => {
+      if (a.id === current?.id) return 1;
+      if (b.id === current?.id) return -1;
+      return (b.lastAccessed ?? 0) - (a.lastAccessed ?? 0);
+    })
+    .map((tab) => ({
+      id: tab.id!,
+      title: tab.title || tab.url || 'Untitled',
+      url: tab.url ?? '',
+      favIconUrl: tab.favIconUrl,
+    }));
+}
+
+async function activateTab(tabId: number) {
+  const tab = await browser.tabs.update(tabId, { active: true });
+  if (tab?.windowId !== undefined) {
+    await browser.windows.update(tab.windowId, { focused: true });
+  }
+}
