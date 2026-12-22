@@ -6,6 +6,28 @@ export const keybindingsSetting = storage.defineItem<Keybindings>('local:keybind
   fallback: 'vim',
 });
 
+// The colors are in src/assets/themes.css.
+export const THEMES = {
+  everforest: 'Everforest',
+  gruvbox: 'Gruvbox',
+  catppuccin: 'Catppuccin',
+  'tokyo-night': 'Tokyo Night',
+  nord: 'Nord',
+  dracula: 'Dracula',
+  'rose-pine': 'Rosé Pine',
+  kanagawa: 'Kanagawa',
+  'gruvbox-light': 'Gruvbox Light',
+  'catppuccin-latte': 'Catppuccin Latte',
+  'rose-pine-dawn': 'Rosé Pine Dawn',
+  'github-light': 'GitHub Light',
+};
+
+export type Theme = keyof typeof THEMES;
+
+export const themeSetting = storage.defineItem<Theme>('local:theme', {
+  fallback: 'everforest',
+});
+
 export type Size = { width: number; height: number };
 
 export const SIZE_PRESETS = {

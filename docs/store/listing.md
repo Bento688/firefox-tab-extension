@@ -12,6 +12,7 @@ Press Ctrl+Space on any page, type a few letters, and press Enter. That's it.
 - Lists pinned tabs first, then the ones you used last. Ctrl+Space and Enter takes you back to your previous tab.
 - Closes, reopens, and pins tabs without leaving the search.
 - Vim keys by default, or standard keys if you prefer them. The mouse works too.
+- Choose from 12 themes, such as Everforest, Gruvbox, Catppuccin, and Tokyo Night.
 - Change the size, the text size, and the shortcut in the settings.
 
 Firefox blocks extensions on some pages, such as new tabs and settings. There, the search opens at the toolbar.
@@ -36,6 +37,6 @@ Permissions:
 - tabs: read the titles and addresses of the open tabs, to list and search them.
 - activeTab and scripting: show the search on the current page when the user presses the shortcut. The extension has no access to pages before that.
 - sessions: reopen the tab that was closed last, when the user presses the key for it.
-- storage: save the settings (keys, size, text size).
+- storage: save the settings (keys, theme, size, text size).
 
 The innerHTML warnings come from bundled libraries (React). The extension's own code does not use innerHTML.

@@ -1,0 +1,182 @@
+/* Each theme sets these nine colors. To add one, also list it in src/lib/settings.ts.
+   In the light themes, some text is darker than in the original, to be readable. */
+
+/* The other shadcn colors follow from them. */
+.dark,
+[data-theme] {
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary-foreground: var(--background);
+  --secondary: var(--muted);
+  --secondary-foreground: var(--foreground);
+  --accent: var(--muted);
+  --accent-foreground: var(--foreground);
+  --input: var(--border);
+}
+
+/* https://github.com/sainnhe/everforest (dark, medium contrast) */
+.dark,
+[data-theme='everforest'] {
+  color-scheme: dark;
+  --background: #2d353b;
+  --foreground: #d3c6aa;
+  --card: #343f44;
+  --primary: #a7c080;
+  --muted: #3d484d;
+  --muted-foreground: #9da9a0;
+  --border: #475258;
+  --ring: #859289;
+  --match: #dbbc7f;
+}
+
+/* https://github.com/morhetz/gruvbox */
+[data-theme='gruvbox'] {
+  color-scheme: dark;
+  --background: #282828;
+  --foreground: #ebdbb2;
+  --card: #3c3836;
+  --primary: #b8bb26;
+  --muted: #3c3836;
+  --muted-foreground: #a89984;
+  --border: #504945;
+  --ring: #928374;
+  --match: #fabd2f;
+}
+
+/* https://github.com/catppuccin/catppuccin (Mocha) */
+[data-theme='catppuccin'] {
+  color-scheme: dark;
+  --background: #1e1e2e;
+  --foreground: #cdd6f4;
+  --card: #313244;
+  --primary: #cba6f7;
+  --muted: #313244;
+  --muted-foreground: #a6adc8;
+  --border: #45475a;
+  --ring: #7f849c;
+  --match: #f9e2af;
+}
+
+/* https://github.com/folke/tokyonight.nvim (Night) */
+[data-theme='tokyo-night'] {
+  color-scheme: dark;
+  --background: #1a1b26;
+  --foreground: #c0caf5;
+  --card: #292e42;
+  --primary: #7aa2f7;
+  --muted: #292e42;
+  --muted-foreground: #a9b1d6;
+  --border: #3b4261;
+  --ring: #737aa2;
+  --match: #ff9e64;
+}
+
+/* https://www.nordtheme.com */
+[data-theme='nord'] {
+  color-scheme: dark;
+  --background: #2e3440;
+  --foreground: #d8dee9;
+  --card: #3b4252;
+  --primary: #88c0d0;
+  --muted: #434c5e;
+  --muted-foreground: #b3bccb;
+  --border: #4c566a;
+  --ring: #7b88a1;
+  --match: #ebcb8b;
+}
+
+/* https://draculatheme.com */
+[data-theme='dracula'] {
+  color-scheme: dark;
+  --background: #282a36;
+  --foreground: #f8f8f2;
+  --card: #343746;
+  --primary: #bd93f9;
+  --muted: #44475a;
+  --muted-foreground: #bfc3d6;
+  --border: #44475a;
+  --ring: #6272a4;
+  --match: #ffb86c;
+}
+
+/* https://rosepinetheme.com */
+[data-theme='rose-pine'] {
+  color-scheme: dark;
+  --background: #191724;
+  --foreground: #e0def4;
+  --card: #1f1d2e;
+  --primary: #c4a7e7;
+  --muted: #26233a;
+  --muted-foreground: #908caa;
+  --border: #403d52;
+  --ring: #6e6a86;
+  --match: #f6c177;
+}
+
+/* https://github.com/rebelot/kanagawa.nvim (Wave) */
+[data-theme='kanagawa'] {
+  color-scheme: dark;
+  --background: #1f1f28;
+  --foreground: #dcd7ba;
+  --card: #2a2a37;
+  --primary: #7e9cd8;
+  --muted: #363646;
+  --muted-foreground: #a6a69c;
+  --border: #54546d;
+  --ring: #727169;
+  --match: #e6c384;
+}
+
+[data-theme='gruvbox-light'] {
+  color-scheme: light;
+  --background: #fbf1c7;
+  --foreground: #3c3836;
+  --card: #ebdbb2;
+  --primary: #79740e;
+  --muted: #ebdbb2;
+  --muted-foreground: #665c54;
+  --border: #d5c4a1;
+  --ring: #928374;
+  --match: #af3a03;
+}
+
+[data-theme='catppuccin-latte'] {
+  color-scheme: light;
+  --background: #eff1f5;
+  --foreground: #4c4f69;
+  --card: #e6e9ef;
+  --primary: #8839ef;
+  --muted: #dce0e8;
+  --muted-foreground: #5c5f77;
+  --border: #ccd0da;
+  --ring: #8c8fa1;
+  --match: #d20f39;
+}
+
+[data-theme='rose-pine-dawn'] {
+  color-scheme: light;
+  --background: #faf4ed;
+  --foreground: #464261;
+  --card: #fffaf3;
+  --primary: #286983;
+  --muted: #f2e9e1;
+  --muted-foreground: #6b667f;
+  --border: #dfdad9;
+  --ring: #9893a5;
+  --match: #a4506a;
+}
+
+/* https://primer.style */
+[data-theme='github-light'] {
+  color-scheme: light;
+  --background: #ffffff;
+  --foreground: #1f2328;
+  --card: #f6f8fa;
+  --primary: #0969da;
+  --muted: #eaeef2;
+  --muted-foreground: #59636e;
+  --border: #d1d9e0;
+  --ring: #818b98;
+  --match: #9a6700;
+}

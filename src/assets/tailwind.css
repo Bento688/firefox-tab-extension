@@ -3,6 +3,7 @@
 @import "tailwindcss" source("..");
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "./themes.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -26,19 +27,6 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-match: var(--match);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -51,74 +39,7 @@
 :root,
 :host {
   --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.141 0.005 285.823);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.141 0.005 285.823);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.141 0.005 285.823);
-  --primary: oklch(0.21 0.006 285.885);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.967 0.001 286.375);
-  --secondary-foreground: oklch(0.21 0.006 285.885);
-  --muted: oklch(0.967 0.001 286.375);
-  --muted-foreground: oklch(0.552 0.016 285.938);
-  --accent: oklch(0.967 0.001 286.375);
-  --accent-foreground: oklch(0.21 0.006 285.885);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.92 0.004 286.32);
-  --input: oklch(0.92 0.004 286.32);
-  --ring: oklch(0.705 0.015 286.067);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.141 0.005 285.823);
-  --sidebar-primary: oklch(0.21 0.006 285.885);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.967 0.001 286.375);
-  --sidebar-accent-foreground: oklch(0.21 0.006 285.885);
-  --sidebar-border: oklch(0.92 0.004 286.32);
-  --sidebar-ring: oklch(0.705 0.015 286.067);
-}
-
-/* Everforest dark, medium contrast: https://github.com/sainnhe/everforest */
-:host(.dark),
-.dark {
-  --background: #2d353b;
-  --foreground: #d3c6aa;
-  --card: #343f44;
-  --card-foreground: #d3c6aa;
-  --popover: #343f44;
-  --popover-foreground: #d3c6aa;
-  --primary: #a7c080;
-  --primary-foreground: #2d353b;
-  --secondary: #3d484d;
-  --secondary-foreground: #d3c6aa;
-  --muted: #3d484d;
-  --muted-foreground: #9da9a0;
-  --accent: #3d484d;
-  --accent-foreground: #d3c6aa;
   --destructive: #e67e80;
-  --border: #475258;
-  --input: #4f585e;
-  --ring: #859289;
-  --match: #dbbc7f;
-  --chart-1: #a7c080;
-  --chart-2: #7fbbb3;
-  --chart-3: #dbbc7f;
-  --chart-4: #d699b6;
-  --chart-5: #e67e80;
-  --sidebar: #343f44;
-  --sidebar-foreground: #d3c6aa;
-  --sidebar-primary: #a7c080;
-  --sidebar-primary-foreground: #2d353b;
-  --sidebar-accent: #3d484d;
-  --sidebar-accent-foreground: #d3c6aa;
-  --sidebar-border: #475258;
-  --sidebar-ring: #859289;
 }
 
 @layer base {

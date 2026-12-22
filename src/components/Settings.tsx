@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect, useState } from 'react';
 
+import { usePageTheme } from '#hooks/use-page-theme';
 import { useSetting } from '#hooks/use-setting';
 import {
   FONT_SIZES,
@@ -9,12 +10,15 @@ import {
   overlaySizeSetting,
   SIZE_PRESETS,
   type Size,
+  type Theme,
+  THEMES,
 } from '#lib/settings';
 
 const Settings = () => (
   <main className="mx-auto flex max-w-[640px] flex-col gap-6 px-4 py-12 font-mono text-[13px] leading-5 text-foreground">
     <h1 className="text-[18px] font-bold text-primary">&gt; Tab Telescope settings</h1>
     <KeysSection />
+    <ThemeSection />
     <SizeSection />
     <TextSizeSection />
     <ShortcutSection />
@@ -100,6 +104,40 @@ const KeysSection = () => {
           </span>
         </label>
       ))}
+    </Section>
+  );
+};
+
+const ThemeSection = () => {
+  const [theme, setTheme] = usePageTheme();
+  if (!theme) return null;
+
+  return (
+    <Section title="Theme">
+      <div className="grid grid-cols-2 gap-2 px-2 pt-2 sm:grid-cols-3">
+        {(Object.keys(THEMES) as Theme[]).map((option) => (
+          // Each choice has the colors of its own theme.
+          <label
+            key={option}
+            data-theme={option}
+            className="cursor-pointer rounded-md border-2 border-border bg-background px-3 py-2 text-foreground hover:border-ring has-checked:border-primary has-focus-visible:ring-2 has-focus-visible:ring-ring"
+          >
+            <input
+              type="radio"
+              name="theme"
+              value={option}
+              checked={theme === option}
+              onChange={() => setTheme(option)}
+              className="sr-only"
+            />
+            {THEMES[option]}
+            <span aria-hidden className="block text-muted-foreground">
+              <span className="font-bold text-primary">&gt;</span>{' '}
+              <span className="font-bold text-match">tab</span>s
+            </span>
+          </label>
+        ))}
+      </div>
     </Section>
   );
 };

@@ -32,7 +32,7 @@ To go back to your previous tab, press `Ctrl+Space` and then `Enter`.
 
 With Vim keys, you start in insert mode. Press `Esc` or `jk` for normal mode, where the keys above work. On a Mac, `Alt` is `Option`.
 
-In the settings, you can change the keys, the size, the text size, and the shortcut.
+In the settings, you can change the keys, the theme, the size, the text size, and the shortcut.
 
 ## Install
 

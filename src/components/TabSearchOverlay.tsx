@@ -7,7 +7,7 @@ import { useKeyMode } from '#hooks/use-key-mode';
 import { overlayStyle, useOverlaySize } from '#hooks/use-overlay-size';
 import { useSetting } from '#hooks/use-setting';
 import type { OverlayMessage } from '#lib/messages';
-import { fontSizeSetting, type Size } from '#lib/settings';
+import { fontSizeSetting, type Size, type Theme, themeSetting } from '#lib/settings';
 import type { ResizeCommand } from '#lib/vim';
 
 // How much one key press changes the size, in pixels.
@@ -18,6 +18,7 @@ const TabSearchOverlay = () => {
   const [open, setOpen] = useState(true);
   const { size, resize, resetSize } = useOverlaySize();
   const [fontSize] = useSetting(fontSizeSetting);
+  const [theme] = useSetting(themeSetting);
 
   useEffect(() => {
     function handleMessage(message: OverlayMessage) {
@@ -37,11 +38,12 @@ const TabSearchOverlay = () => {
     };
   }, []);
 
-  if (!open || !size || !fontSize) return null;
+  if (!open || !size || !fontSize || !theme) return null;
   return (
     <OverlayDialog
       size={size}
       fontSize={fontSize}
+      theme={theme}
       onResize={resize}
       onResetSize={resetSize}
       onClose={() => setOpen(false)}
@@ -52,6 +54,7 @@ const TabSearchOverlay = () => {
 type OverlayDialogProps = {
   size: Size;
   fontSize: number;
+  theme: Theme;
   onResize: (size: Size) => void;
   onResetSize: () => void;
   onClose: () => void;
@@ -60,6 +63,7 @@ type OverlayDialogProps = {
 const OverlayDialog = ({
   size,
   fontSize,
+  theme,
   onResize,
   onResetSize,
   onClose,
@@ -95,6 +99,7 @@ const OverlayDialog = ({
     <dialog
       ref={dialogRef}
       aria-label="Tab Telescope"
+      data-theme={theme}
       onCancel={(event) => {
         event.preventDefault();
         onClose();
