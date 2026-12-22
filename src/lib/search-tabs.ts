@@ -1,8 +1,10 @@
 import { exactMatch, fuzzyMatch, prefixMatch } from './fuzzy.ts';
 import type { TabInfo } from './messages.ts';
 
-export type SearchResult = {
-  tab: TabInfo;
+type Searchable = Pick<TabInfo, 'title' | 'url'>;
+
+export type SearchResult<T extends Searchable = TabInfo> = {
+  tab: T;
   titleIndices: Set<number>;
 };
 
@@ -27,13 +29,13 @@ function parseTerm(word: string) {
  * Every word of the query must match the title or the URL of a tab. Tabs with
  * equal scores keep the order they came in.
  */
-export function searchTabs(tabs: TabInfo[], query: string): SearchResult[] {
+export function searchTabs<T extends Searchable>(tabs: T[], query: string): SearchResult<T>[] {
   const terms = query
     .split(/\s+/)
     .map(parseTerm)
     // Also skips a sign that has no word yet.
     .filter(({ text }) => text);
-  const results: (SearchResult & { score: number })[] = [];
+  const results: (SearchResult<T> & { score: number })[] = [];
 
   for (const tab of tabs) {
     const titleIndices = new Set<number>();

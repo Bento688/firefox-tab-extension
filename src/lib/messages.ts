@@ -6,8 +6,15 @@ export type TabInfo = {
   pinned: boolean;
 };
 
+export type ClosedTabInfo = Pick<TabInfo, 'title' | 'url' | 'favIconUrl'> & {
+  // Firefox needs this to reopen the tab.
+  sessionId: string;
+};
+
 export type TabList = {
   tabs: TabInfo[];
+  // The tab closed last comes first.
+  closedTabs: ClosedTabInfo[];
   // The tab used before the current one.
   previousTabId?: number;
 };
@@ -26,8 +33,11 @@ export type BackgroundMessage =
   | { type: 'get-tabs' }
   | { type: 'activate-tab'; tabId: number }
   | { type: 'close-tab'; tabId: number }
+  // Stays on the current tab. Without a sessionId, it takes the tab closed last.
   // Answers with the id of the tab, or nothing when no tab was closed.
-  | { type: 'reopen-tab' }
+  | { type: 'reopen-tab'; sessionId?: string }
+  // Reopens the tab and goes to it.
+  | { type: 'open-closed-tab'; sessionId: string }
   | { type: 'pin-tab'; tabId: number; pinned: boolean }
   | { type: 'open-settings' }
   // Only from the overlay. Both are passed on to the script on the webpage.

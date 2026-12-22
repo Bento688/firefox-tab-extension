@@ -10,6 +10,8 @@ Find and switch Firefox tabs from the keyboard. Inspired by Neovim's Telescope.
 2. Type part of a title or address. Short forms work too: `ghpr` finds "GitHub - Pull requests".
 3. Press `Enter`.
 
+The last 5 tabs that you closed show below the open ones, and a search also finds older ones. Press `Enter` on one to reopen it.
+
 You can also use these signs, as in fzf:
 
 - `!git` hides tabs with "git"

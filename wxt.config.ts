@@ -8,7 +8,7 @@ export default defineConfig({
     name: 'Tab Telescope',
     description: 'Find and switch tabs from the keyboard, with fuzzy search and optional Vim keys.',
     // activeTab gives access to the current page only when the shortcut is pressed.
-    // storage remembers the settings, and sessions reopens closed tabs.
+    // storage remembers the settings, and sessions finds and reopens closed tabs.
     permissions: ['tabs', 'activeTab', 'scripting', 'storage', 'sessions'],
     // The overlay is a page of the extension, in a frame on the webpage.
     web_accessible_resources: [{ resources: ['overlay.html'], matches: ['<all_urls>'] }],

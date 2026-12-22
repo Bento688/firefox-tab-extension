@@ -3,7 +3,7 @@
 ## Product
 
 - "Tab Telescope" is a keyboard-first tab switcher that also works with the mouse: search open tabs and jump to one. Inspired by the "Tab Search" extension, Vimium's `T` command, the AltTab macOS app, and Neovim Telescope.
-- Works: fuzzy search over title and URL, Enter or click to switch, close and pin tabs. Two key setups: Vim (default; opens in insert mode) and standard. Clicking the mode label at the bottom left switches between them. Lists tabs from all windows, pinned tabs first, then most recently used, with the current tab last. The highlight starts on the previously used tab, so the shortcut and Enter go back to it. Firefox first, Chrome later.
+- Works: fuzzy search over title and URL, Enter or click to switch, close and pin tabs. Two key setups: Vim (default; opens in insert mode) and standard. Clicking the mode label at the bottom left switches between them. Lists tabs from all windows, pinned tabs first, then most recently used, with the current tab last. The last 5 closed tabs come below the open ones, and a search looks through all that Firefox gives (at most 25). The highlight starts on the previously used tab, so the shortcut and Enter go back to it. Firefox first, Chrome later.
 - Publishing to the Firefox Add-ons store is a possible goal, so keep permissions small.
 
 ## Runtime Shape

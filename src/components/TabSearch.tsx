@@ -1,11 +1,11 @@
 import { Command } from 'cmdk';
-import { GlobeIcon, PinIcon } from 'lucide-react';
+import { GlobeIcon, HistoryIcon, PinIcon } from 'lucide-react';
 import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react';
 
 import Cheatsheet from '#components/Cheatsheet';
 import { useVimLine } from '#hooks/use-vim-line';
 import { getInsertAction, getStandardAction, isJk, type KeyMode } from '#lib/keymap';
-import type { BackgroundMessage, TabInfo, TabList } from '#lib/messages';
+import type { BackgroundMessage, ClosedTabInfo, TabInfo, TabList } from '#lib/messages';
 import { displayUrl, type SearchResult, searchTabs } from '#lib/search-tabs';
 import { cn } from '#lib/utils';
 import { parseKeys, type ResizeCommand, type VimCommand } from '#lib/vim';
@@ -22,6 +22,16 @@ type TabSearchProps = {
   onClose: () => void;
 };
 
+// How many closed tabs show before the user types a search.
+const RECENTLY_CLOSED = 5;
+
+type AnyTab = TabInfo | ClosedTabInfo;
+
+const isClosed = (tab: AnyTab): tab is ClosedTabInfo => 'sessionId' in tab;
+
+/** Names a row of the list. A string, because cmdk works with strings. */
+const rowId = (tab: AnyTab) => (isClosed(tab) ? `closed-${tab.sessionId}` : String(tab.id));
+
 const send = (message: BackgroundMessage) => browser.runtime.sendMessage(message);
 
 const TabSearch = ({
@@ -35,9 +45,10 @@ const TabSearch = ({
   onClose,
 }: TabSearchProps) => {
   const [tabs, setTabs] = useState<TabInfo[] | null>(null);
+  const [closedTabs, setClosedTabs] = useState<ClosedTabInfo[]>([]);
   const vimLine = useVimLine(mode, onModeChange);
   const { inputRef, text: query } = vimLine;
-  // The id of the highlighted tab, as a string because cmdk works with strings.
+  // The rowId of the highlighted tab.
   const [selected, setSelected] = useState('');
   const listRef = useRef<HTMLDivElement>(null);
   const helpRef = useRef<HTMLDivElement>(null);
@@ -45,14 +56,25 @@ const TabSearch = ({
   const pendingKeys = useRef('');
   const previousInsertKey = useRef<globalThis.KeyboardEvent | null>(null);
 
-  const results = useMemo(() => searchTabs(tabs ?? [], query), [tabs, query]);
+  const openResults = useMemo(() => searchTabs(tabs ?? [], query), [tabs, query]);
+  // Below the open tabs. A search looks through all of them.
+  const closedResults = useMemo(
+    () => searchTabs(query.trim() ? closedTabs : closedTabs.slice(0, RECENTLY_CLOSED), query),
+    [closedTabs, query],
+  );
+  const results: SearchResult<AnyTab>[] = [...openResults, ...closedResults];
 
   const getTabs = (): Promise<TabList> => send({ type: 'get-tabs' });
-  const reloadTabs = () => getTabs().then((list) => setTabs(list.tabs));
+  const reloadTabs = () => getTabs().then(showTabs);
+
+  function showTabs(list: TabList) {
+    setTabs(list.tabs);
+    setClosedTabs(list.closedTabs);
+  }
 
   useEffect(() => {
     getTabs().then((list) => {
-      setTabs(list.tabs);
+      showTabs(list);
       // Start on the previous tab, so that Enter goes back to it. Pinned tabs
       // can be listed above it.
       setSelected(String(list.previousTabId ?? ''));
@@ -79,8 +101,9 @@ const TabSearch = ({
     listRef.current?.scrollTo({ top: 0 });
   }, [query]);
 
-  function openTab(tabId: number) {
-    send({ type: 'activate-tab', tabId });
+  function openTab(tab: AnyTab) {
+    if (isClosed(tab)) send({ type: 'open-closed-tab', sessionId: tab.sessionId });
+    else send({ type: 'activate-tab', tabId: tab.id });
     onClose();
   }
 
@@ -89,8 +112,8 @@ const TabSearch = ({
     onClose();
   }
 
-  function select(result: SearchResult | undefined) {
-    const id = result ? String(result.tab.id) : '';
+  function select(result: SearchResult<AnyTab> | undefined) {
+    const id = result ? rowId(result.tab) : '';
     setSelected(id);
     scrollToTab(id);
   }
@@ -99,7 +122,7 @@ const TabSearch = ({
     listRef.current?.querySelector(`[data-value="${id}"]`)?.scrollIntoView({ block: 'nearest' });
   }
 
-  const selectedIndex = () => results.findIndex(({ tab }) => String(tab.id) === selected);
+  const selectedIndex = () => results.findIndex(({ tab }) => rowId(tab) === selected);
 
   /** Moves the highlight. A single step wraps around, a longer one stops at the end. */
   function moveSelection(rows: number) {
@@ -120,24 +143,27 @@ const TabSearch = ({
 
   function closeSelectedTab() {
     const index = selectedIndex();
-    const result = results[index];
+    // The closed tabs come after the open ones.
+    const result = openResults[index];
     if (!result) return;
     // Move off the tab before it goes away, or cmdk jumps to the top of the list.
-    select(results[index + 1] ?? results[index - 1]);
+    select(openResults[index + 1] ?? openResults[index - 1]);
     send({ type: 'close-tab', tabId: result.tab.id }).finally(reloadTabs);
   }
 
   async function reopenTab() {
-    const tabId: number | undefined = await send({ type: 'reopen-tab' });
+    const tab = results[selectedIndex()]?.tab;
+    const sessionId = tab && isClosed(tab) ? tab.sessionId : undefined;
+    const tabId: number | undefined = await send({ type: 'reopen-tab', sessionId });
     const list = await getTabs();
-    setTabs(list.tabs);
+    showTabs(list);
     // The search can hide the tab, and then the highlight must stay where it is.
     const [result] = searchTabs(list.tabs.filter((tab) => tab.id === tabId), query);
-    if (result) setSelected(String(result.tab.id));
+    if (result) setSelected(rowId(result.tab));
   }
 
   function togglePinSelectedTab() {
-    const tab = results[selectedIndex()]?.tab;
+    const tab = openResults[selectedIndex()]?.tab;
     if (tab) send({ type: 'pin-tab', tabId: tab.id, pinned: !tab.pinned }).finally(reloadTabs);
   }
 
@@ -318,7 +344,7 @@ const TabSearch = ({
         />
         {tabs && (
           <span className="shrink-0 text-muted-foreground tabular-nums">
-            {results.length}/{tabs.length}
+            {openResults.length}/{tabs.length}
           </span>
         )}
       </div>
@@ -344,16 +370,23 @@ const TabSearch = ({
         )}
         {results.map(({ tab, titleIndices }) => (
           <Command.Item
-            key={tab.id}
-            value={String(tab.id)}
-            onSelect={() => openTab(tab.id)}
-            className="flex cursor-default items-center gap-2.5 border-l-2 border-transparent py-1 pr-3 pl-2.5 select-none data-[selected=true]:border-primary data-[selected=true]:bg-muted"
+            key={rowId(tab)}
+            value={rowId(tab)}
+            onSelect={() => openTab(tab)}
+            className={cn(
+              'flex cursor-default items-center gap-2.5 border-l-2 border-transparent py-1 pr-3 pl-2.5 select-none data-[selected=true]:border-primary data-[selected=true]:bg-muted',
+              isClosed(tab) && 'text-muted-foreground [&_img]:opacity-50',
+            )}
           >
             <TabIcon url={tab.favIconUrl} />
             <span className="min-w-0 flex-1 truncate">
               <Highlighted text={tab.title} indices={titleIndices} />
             </span>
-            {tab.pinned && <PinIcon aria-label="Pinned" className="size-[0.92em] shrink-0 text-match" />}
+            {isClosed(tab) ? (
+              <HistoryIcon aria-label="Closed" className="size-[0.92em] shrink-0" />
+            ) : (
+              tab.pinned && <PinIcon aria-label="Pinned" className="size-[0.92em] shrink-0 text-match" />
+            )}
             <span className="max-w-[35%] shrink-0 truncate text-muted-foreground">
               {displayUrl(tab.url).split(/[/?#]/)[0]}
             </span>
