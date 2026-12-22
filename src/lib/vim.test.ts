@@ -122,6 +122,8 @@ test('tab and window commands', () => {
   assert.deepEqual(parseKeys('12k'), { type: 'up', count: 12 });
   assert.deepEqual(parseKeys('gg'), { type: 'first', row: undefined });
   assert.deepEqual(parseKeys('3G'), { type: 'last', row: 3 });
+  assert.deepEqual(parseKeys(' '), { type: 'open-tab' });
+  assert.deepEqual(parseKeys('q'), { type: 'quit' });
   assert.deepEqual(parseKeys('x'), { type: 'close-tab' });
   assert.deepEqual(parseKeys('X'), { type: 'reopen-tab' });
   assert.deepEqual(parseKeys('p'), { type: 'toggle-pin' });

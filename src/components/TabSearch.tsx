@@ -141,6 +141,11 @@ const TabSearch = ({
     return Math.max(1, Math.round(list.clientHeight / row.offsetHeight / 2));
   }
 
+  function openSelectedTab() {
+    const tab = results[selectedIndex()]?.tab;
+    if (tab) openTab(tab);
+  }
+
   function closeSelectedTab() {
     const index = selectedIndex();
     // The closed tabs come after the open ones.
@@ -177,6 +182,8 @@ const TabSearch = ({
         return select(results[Math.min(command.row ?? 1, results.length) - 1]);
       case 'last':
         return select(results[Math.min(command.row ?? results.length, results.length) - 1]);
+      case 'open-tab':
+        return openSelectedTab();
       case 'close-tab':
         return closeSelectedTab();
       case 'reopen-tab':
@@ -187,6 +194,8 @@ const TabSearch = ({
         return onHelpChange(true);
       case 'settings':
         return openSettings();
+      case 'quit':
+        return onClose();
       case 'grow':
       case 'shrink':
       case 'reset-size':

@@ -1,5 +1,6 @@
 // Vim's normal mode for a single line of text, plus the commands for the tab
-// list. The letters x and p act on tabs, so they don't delete or paste text.
+// list. The letters x and p act on tabs, so they don't delete or paste text, and
+// a space opens the tab instead of moving the cursor.
 
 export type Line = { text: string; cursor: number };
 
@@ -24,11 +25,12 @@ export type TabCommand =
   | { type: 'down' | 'up'; count: number }
   // `row` starts at 1. Without it, the command goes to the first or last tab.
   | { type: 'first' | 'last'; row?: number }
+  | { type: 'open-tab' }
   | { type: 'close-tab' }
   | { type: 'reopen-tab' }
   | { type: 'toggle-pin' };
 
-export type PageCommand = { type: 'help' | 'settings' };
+export type PageCommand = { type: 'help' | 'settings' | 'quit' };
 
 export type ResizeCommand = { type: 'grow' | 'shrink' | 'reset-size' };
 
@@ -56,10 +58,14 @@ export function parseKeys(keys: string): VimCommand | 'incomplete' | null {
       return { type: 'help' };
     case 'gs':
       return { type: 'settings' };
+    case 'q':
+      return { type: 'quit' };
     case 'gg':
       return { type: 'first', row: count };
     case 'G':
       return { type: 'last', row: count };
+    case ' ':
+      return { type: 'open-tab' };
     case 'x':
       return { type: 'close-tab' };
     case 'X':

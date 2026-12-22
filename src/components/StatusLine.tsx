@@ -16,7 +16,7 @@ const HINTS: Record<KeyMode, Hint[]> = {
     ['x', 'close tab'],
     ['p', 'pin'],
     ['i', 'search'],
-    ['esc', 'quit'],
+    ['q', 'quit'],
   ],
   standard: [
     ['↑↓', 'move'],

@@ -23,7 +23,7 @@ const getVimSections = (isPopup: boolean): Section[] => [
       ['gg G', 'first, last tab'],
       ['5G', 'go to row 5'],
       ['ctrl+d ctrl+u', 'half a page down, up'],
-      ['enter', 'switch to the tab'],
+      ['enter space', 'switch to the tab'],
       ['x', 'close the tab'],
       ['X', 'reopen a closed tab'],
       ['p', 'pin or unpin'],
@@ -67,7 +67,7 @@ const getVimSections = (isPopup: boolean): Section[] => [
       ...(isPopup ? [] : [['+ - =', 'change the size'] as [string, string]]),
       ['gs', 'open the settings'],
       ['click the mode', 'use standard keys'],
-      ['esc', 'quit'],
+      ['q esc', 'quit'],
     ],
   },
 ];
