@@ -23,3 +23,11 @@ export const OVERLAY_MARGIN = 16;
 export const overlaySizeSetting = storage.defineItem<Size>('local:overlaySize', {
   fallback: DEFAULT_SIZE,
 });
+
+// In pixels. The other text and the icons of the search are relative to it.
+export const FONT_SIZES = [12, 13, 14, 15, 16, 18, 20];
+export const DEFAULT_FONT_SIZE = 13;
+
+export const fontSizeSetting = storage.defineItem<number>('local:fontSize', {
+  fallback: DEFAULT_FONT_SIZE,
+});

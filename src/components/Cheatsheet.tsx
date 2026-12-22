@@ -94,11 +94,11 @@ const Cheatsheet = ({ ref, mode, isPopup, onOpenSettings }: CheatsheetProps) => 
     ref={ref}
     className="@container min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pt-2.5 [scrollbar-color:var(--ring)_transparent] [scrollbar-width:thin]"
   >
-    <div className="gap-8 @min-[560px]:columns-2">
+    <div className="gap-8 @min-[43em]:columns-2">
       {(mode === 'standard' ? getStandardSections(isPopup) : getVimSections(isPopup)).map(({ title, keys }) => (
         <section key={title} className="mb-2.5 break-inside-avoid">
           <h2 className="mb-0.5 font-bold text-match">{title}</h2>
-          <dl className="grid grid-cols-[14ch_1fr] gap-x-2 text-[12px] leading-[18px]">
+          <dl className="grid grid-cols-[14ch_1fr] gap-x-2 text-[0.92em] leading-[1.5]">
             {keys.map(([key, action]) => (
               <div key={key} className="contents">
                 <dt className="text-primary">{key}</dt>
@@ -113,7 +113,7 @@ const Cheatsheet = ({ ref, mode, isPopup, onOpenSettings }: CheatsheetProps) => 
       <button
         type="button"
         onClick={onOpenSettings}
-        className="my-2 rounded-sm text-[12px] text-primary underline underline-offset-4 outline-none hover:text-foreground focus-visible:text-foreground"
+        className="my-2 rounded-sm text-[0.92em] text-primary underline underline-offset-4 outline-none hover:text-foreground focus-visible:text-foreground"
       >
         Open the settings
       </button>

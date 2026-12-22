@@ -30,6 +30,7 @@
 
 - Tailwind CSS v4 is configured through `@tailwindcss/vite` in `wxt.config.ts`; do not add a separate `vite.config.ts` or a Tailwind config file.
 - `src/assets/tailwind.css` contains the theme: shadcn variables with Everforest dark colors. Use those variables in components instead of fixed Tailwind colors. Theme variables use `:root, :host`, so they work in both the popup and the overlay. The overlay's `dark` class goes on an element inside the shadow root, because a page's own `.dark` rules would apply to the host.
+- The user can change the text size. The overlay and the popup set it in pixels on their outer element, so inside them use `em` for text and icon sizes.
 - WXT's PostCSS `rem` conversion prevents host pages from changing Tailwind/shadcn sizing through their root font size.
 - Shadcn uses package import aliases from `package.json`. Keep `components.json` aliases as `#components`, `#lib`, and `#hooks`; using WXT's generated `@` alias makes the shadcn CLI write outside this repository.
 - Add shadcn components with `npx shadcn@latest add <component>`. Components that use portals must target the Shadow DOM instead of the webpage's `document.body`.

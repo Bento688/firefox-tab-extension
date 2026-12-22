@@ -3,16 +3,20 @@ import ReactDOM from 'react-dom/client';
 import StatusLine from '#components/StatusLine';
 import TabSearch from '#components/TabSearch';
 import { useKeyMode } from '#hooks/use-key-mode';
+import { useSetting } from '#hooks/use-setting';
+import { DEFAULT_FONT_SIZE, fontSizeSetting } from '#lib/settings';
 
 import '../../assets/tailwind.css';
 
 const Popup = () => {
   const { mode, setMode, helpOpen, setHelpOpen, toggleKeybindings } = useKeyMode();
+  const [fontSize] = useSetting(fontSizeSetting);
 
   return (
     <div
       // A click anywhere else must not stop the typing.
       onClick={(event) => event.currentTarget.querySelector('input')?.focus()}
+      style={{ fontSize: fontSize ?? DEFAULT_FONT_SIZE }}
       className="w-[600px] bg-background"
     >
       <TabSearch

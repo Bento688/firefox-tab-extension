@@ -2,6 +2,8 @@ import { type ReactNode, useEffect, useState } from 'react';
 
 import { useSetting } from '#hooks/use-setting';
 import {
+  FONT_SIZES,
+  fontSizeSetting,
   type Keybindings,
   keybindingsSetting,
   overlaySizeSetting,
@@ -14,6 +16,7 @@ const Settings = () => (
     <h1 className="text-[18px] font-bold text-primary">&gt; Tab Search settings</h1>
     <KeysSection />
     <SizeSection />
+    <TextSizeSection />
     <ShortcutSection />
     <p className="text-muted-foreground">Changes are saved right away.</p>
   </main>
@@ -34,6 +37,33 @@ const Button = ({ onClick, children }: { onClick: () => void; children: ReactNod
   >
     {children}
   </button>
+);
+
+type ChoicesProps = {
+  name: string;
+  choices: { label: string; checked: boolean; onSelect: () => void }[];
+};
+
+/** A row of buttons, of which one can be selected. */
+const Choices = ({ name, choices }: ChoicesProps) => (
+  <div className="flex gap-2 px-2">
+    {choices.map(({ label, checked, onSelect }) => (
+      <label
+        key={label}
+        className="flex-1 cursor-pointer rounded-md border border-ring/60 py-1 text-center hover:bg-muted has-checked:border-primary has-checked:bg-muted has-checked:font-bold has-checked:text-primary has-focus-visible:ring-1 has-focus-visible:ring-ring"
+      >
+        <input
+          type="radio"
+          name={name}
+          value={label}
+          checked={checked}
+          onChange={onSelect}
+          className="sr-only"
+        />
+        {label}
+      </label>
+    ))}
+  </div>
 );
 
 const KEY_OPTIONS: { value: Keybindings; label: string; description: string }[] = [
@@ -81,24 +111,14 @@ const SizeSection = () => {
   return (
     <Section title="Size">
       <SizePreview size={size} />
-      <div className="flex gap-2 px-2">
-        {Object.entries(SIZE_PRESETS).map(([name, preset]) => (
-          <label
-            key={name}
-            className="flex-1 cursor-pointer rounded-md border border-ring/60 py-1 text-center hover:bg-muted has-checked:border-primary has-checked:bg-muted has-checked:font-bold has-checked:text-primary has-focus-visible:ring-1 has-focus-visible:ring-ring"
-          >
-            <input
-              type="radio"
-              name="size"
-              value={name}
-              checked={size.width === preset.width && size.height === preset.height}
-              onChange={() => setSize(preset)}
-              className="sr-only"
-            />
-            {name}
-          </label>
-        ))}
-      </div>
+      <Choices
+        name="size"
+        choices={Object.entries(SIZE_PRESETS).map(([label, preset]) => ({
+          label,
+          checked: size.width === preset.width && size.height === preset.height,
+          onSelect: () => setSize(preset),
+        }))}
+      />
       <p className="mt-3 px-2 text-muted-foreground">
         {size.width} × {size.height} px. For another size, drag the edges of the search.
       </p>
@@ -124,6 +144,32 @@ const SizePreview = ({ size }: { size: Size }) => {
         className="max-h-full max-w-full rounded-sm border border-primary bg-background"
       />
     </div>
+  );
+};
+
+const TextSizeSection = () => {
+  const [fontSize, setFontSize] = useSetting(fontSizeSetting);
+  if (!fontSize) return null;
+
+  return (
+    <Section title="Text size">
+      <div
+        aria-hidden
+        style={{ fontSize }}
+        className="mx-2 my-3 flex h-12 items-center justify-between gap-4 rounded-md border bg-card px-3 whitespace-nowrap"
+      >
+        <span>Tab Search</span>
+        <span className="text-muted-foreground">example.com</span>
+      </div>
+      <Choices
+        name="font-size"
+        choices={FONT_SIZES.map((option) => ({
+          label: `${option} px`,
+          checked: fontSize === option,
+          onSelect: () => setFontSize(option),
+        }))}
+      />
+    </Section>
   );
 };
 

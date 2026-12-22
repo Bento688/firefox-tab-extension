@@ -5,8 +5,9 @@ import StatusLine from '#components/StatusLine';
 import TabSearch from '#components/TabSearch';
 import { useKeyMode } from '#hooks/use-key-mode';
 import { overlayStyle, useOverlaySize } from '#hooks/use-overlay-size';
+import { useSetting } from '#hooks/use-setting';
 import type { OverlayMessage } from '#lib/messages';
-import type { Size } from '#lib/settings';
+import { fontSizeSetting, type Size } from '#lib/settings';
 import type { ResizeCommand } from '#lib/vim';
 
 // How much one key press changes the size, in pixels.
@@ -16,6 +17,7 @@ const TabSearchOverlay = () => {
   // The background adds this script when the shortcut is pressed, so it starts open.
   const [open, setOpen] = useState(true);
   const { size, resize, resetSize } = useOverlaySize();
+  const [fontSize] = useSetting(fontSizeSetting);
 
   useEffect(() => {
     function handleMessage(message: OverlayMessage) {
@@ -35,10 +37,11 @@ const TabSearchOverlay = () => {
     };
   }, []);
 
-  if (!open || !size) return null;
+  if (!open || !size || !fontSize) return null;
   return (
     <OverlayDialog
       size={size}
+      fontSize={fontSize}
       onResize={resize}
       onResetSize={resetSize}
       onClose={() => setOpen(false)}
@@ -48,12 +51,19 @@ const TabSearchOverlay = () => {
 
 type OverlayDialogProps = {
   size: Size;
+  fontSize: number;
   onResize: (size: Size) => void;
   onResetSize: () => void;
   onClose: () => void;
 };
 
-const OverlayDialog = ({ size, onResize, onResetSize, onClose }: OverlayDialogProps) => {
+const OverlayDialog = ({
+  size,
+  fontSize,
+  onResize,
+  onResetSize,
+  onClose,
+}: OverlayDialogProps) => {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const { mode, setMode, helpOpen, setHelpOpen, toggleKeybindings } = useKeyMode();
 
@@ -93,7 +103,7 @@ const OverlayDialog = ({ size, onResize, onResetSize, onClose }: OverlayDialogPr
         // Only the backdrop reports the dialog itself as the target.
         if (event.target === event.currentTarget) onClose();
       }}
-      style={overlayStyle(size)}
+      style={{ ...overlayStyle(size), fontSize }}
       className="fixed inset-0 m-auto max-h-none max-w-none overflow-visible bg-transparent p-0 outline-none backdrop:bg-black/40"
     >
       <div
@@ -102,7 +112,7 @@ const OverlayDialog = ({ size, onResize, onResetSize, onClose }: OverlayDialogPr
         className="flex h-full flex-col overflow-hidden rounded-xl bg-background/98 shadow-2xl p-2 pt-1"
       >
         <fieldset className="flex min-h-0 min-w-0 flex-1 flex-col rounded-md border border-ring/60">
-          <legend className="mx-auto px-2 font-mono text-[13px] text-primary">
+          <legend className="mx-auto px-2 font-mono text-primary">
             {helpOpen ? 'Keys' : 'Tabs'}
           </legend>
           <TabSearch

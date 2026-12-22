@@ -64,7 +64,7 @@ const StatusLine = ({
 }: StatusLineProps) => (
   <div
     className={cn(
-      'flex items-center justify-between gap-4 px-1 font-mono text-[11px] leading-4 text-muted-foreground select-none',
+      'flex items-center justify-between gap-4 px-1 font-mono text-[0.85em] leading-[1.45] text-muted-foreground select-none',
       className,
     )}
   >
@@ -77,22 +77,22 @@ const StatusLine = ({
       --{mode}--
     </button>
     {/* Hints that don't fit wrap to a second row, which is cut off. */}
-    <div className="flex h-4 flex-wrap justify-end gap-x-4 overflow-hidden whitespace-nowrap">
+    <div className="flex h-[1.45em] min-w-0 flex-1 flex-wrap justify-end gap-x-4 overflow-hidden whitespace-nowrap">
       {getHints(mode, isPopup, helpOpen).map(([keys, action]) => (
         <span key={action}>
           <kbd className="font-mono text-primary">{keys}</kbd> {action}
         </span>
       ))}
-      {!helpOpen && mode !== 'insert' && (
-        <button
-          type="button"
-          onClick={() => onHelpChange(true)}
-          className="rounded-sm outline-none hover:text-foreground focus-visible:text-foreground focus-visible:underline"
-        >
-          <kbd className="font-mono text-primary">{mode === 'normal' ? 'g?' : 'click'}</kbd> all keys
-        </button>
-      )}
     </div>
+    {!helpOpen && mode !== 'insert' && (
+      <button
+        type="button"
+        onClick={() => onHelpChange(true)}
+        className="shrink-0 rounded-sm outline-none hover:text-foreground focus-visible:text-foreground focus-visible:underline"
+      >
+        <kbd className="font-mono text-primary">{mode === 'normal' ? 'g?' : 'click'}</kbd> all keys
+      </button>
+    )}
   </div>
 );
 

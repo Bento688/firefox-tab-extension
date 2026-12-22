@@ -290,7 +290,7 @@ const TabSearch = ({
       onValueChange={setSelected}
       onKeyDown={handleKeyDown}
       className={cn(
-        'flex flex-col font-mono text-[13px] leading-5 text-foreground',
+        'flex flex-col font-mono leading-[1.54] text-foreground',
         className,
       )}
     >
@@ -342,7 +342,7 @@ const TabSearch = ({
             <span className="min-w-0 flex-1 truncate">
               <Highlighted text={tab.title} indices={titleIndices} />
             </span>
-            {tab.pinned && <PinIcon aria-label="Pinned" className="size-3 shrink-0 text-match" />}
+            {tab.pinned && <PinIcon aria-label="Pinned" className="size-[0.92em] shrink-0 text-match" />}
             <span className="max-w-[35%] shrink-0 truncate text-muted-foreground">
               {displayUrl(tab.url).split(/[/?#]/)[0]}
             </span>
@@ -362,9 +362,9 @@ const TabIcon = ({ url }: { url?: string }) => {
 
   // Some pages have a security policy that blocks images from elsewhere.
   if (!url || failed) {
-    return <GlobeIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />;
+    return <GlobeIcon aria-hidden className="size-[1.23em] shrink-0 text-muted-foreground" />;
   }
-  return <img src={url} alt="" className="size-4 shrink-0" onError={() => setFailed(true)} />;
+  return <img src={url} alt="" className="size-[1.23em] shrink-0" onError={() => setFailed(true)} />;
 };
 
 const Highlighted = ({ text, indices }: { text: string; indices: Set<number> }) => {
