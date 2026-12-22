@@ -38,6 +38,28 @@ test('every word must match, in any order, in the title or the URL', () => {
 
 test('letters scattered over unrelated words do not match', () => {
   assert.equal(fuzzyMatch('doc', 'Digital clocks'), null);
+  assert.equal(fuzzyMatch('git', 'Google Images of the Taj Mahal'), null);
+  assert.equal(fuzzyMatch('ins', 'Browser extensions in the news'), null);
+  assert.equal(fuzzyMatch('git', 'graphite'), null);
+});
+
+test('inside a word, only the whole term in one piece matches', () => {
+  assert.deepEqual(fuzzyMatch('git', 'Digital clocks')?.indices, [2, 3, 4]);
+  assert.equal(fuzzyMatch('gtl', 'Digital clocks'), null);
+});
+
+test('long and shortened words match', () => {
+  assert.ok(fuzzyMatch('ghpr', 'GitHub - Pull requests'));
+  assert.ok(fuzzyMatch('pullreq', 'GitHub - Pull requests'));
+  assert.ok(fuzzyMatch('stackof', 'Stack Overflow'));
+  assert.ok(fuzzyMatch('kbrnts', 'Kubernetes'));
+  assert.ok(fuzzyMatch('ghextension', 'GitHub - My new browser extension'));
+});
+
+test('one piece ranks above the first letters of several words', () => {
+  const score = (text: string) => fuzzyMatch('git', text)?.score ?? 0;
+  assert.ok(score('Git') > score('Digital'));
+  assert.ok(score('Digital') > score('Get into this'));
 });
 
 test('indices point at the matched letters', () => {

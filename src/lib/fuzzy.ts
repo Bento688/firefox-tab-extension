@@ -1,5 +1,5 @@
 export type FuzzyMatch = {
-  // 0 to 1. 1 means every letter starts a word or follows the letter before it.
+  // 0 to 1. 1 means the letters are in one piece, at the start of a word.
   score: number;
   // Positions of the matched letters in the text, used for highlighting.
   indices: number[];
@@ -13,19 +13,32 @@ type Placement = {
   previous?: Placement;
 };
 
-const MIN_SCORE = 0.5;
+// Points for a letter, by where it is compared to the letter before it.
+const NEXT_LETTER = 1;
+const NEXT_WORD_START = 0.9;
+const SKIPS_LETTERS = 0.5;
+// Long titles have a word for almost every letter, so this must cost something.
+const SKIPS_WORDS = -0.2;
+
+// How many letters can be left out in a row inside a word, as in "gthb".
+const MAX_SKIPPED_LETTERS = 3;
+const MIN_SCORE = 0.6;
+// Below a match at the start of a word, but above the first letters of several words.
+const INSIDE_WORD_SCORE = 0.95;
 // Some URLs (data:, search results) are very long, and their tail is noise.
 const MAX_TEXT_LENGTH = 300;
 
 const WORD_CHAR = /[\p{L}\p{N}]/u;
 
-function startsWord(text: string, index: number) {
+/** Finds the T in YouTube. */
+function startsWordPart(text: string, index: number) {
   const current = text.charAt(index);
-  if (!WORD_CHAR.test(current)) return false;
   const previous = text.charAt(index - 1);
-  if (!WORD_CHAR.test(previous)) return true;
-  // camelCase, such as the T in YouTube
-  return previous !== previous.toUpperCase() && current !== current.toLowerCase();
+  return (
+    WORD_CHAR.test(previous) &&
+    previous !== previous.toUpperCase() &&
+    current !== current.toLowerCase()
+  );
 }
 
 function better(a: Placement | undefined, b: Placement | undefined) {
@@ -35,44 +48,75 @@ function better(a: Placement | undefined, b: Placement | undefined) {
 
 /**
  * Finds the letters of `term` in `text`, in order, and returns the placement
- * with the best score. Each letter must follow the one before it (1 point),
- * start a word (1 point), or sit later in the same word (0.3 points).
+ * with the best score. The first letter must start a word, unless the whole
+ * term is in the text in one piece.
  */
 export function fuzzyMatch(term: string, text: string): FuzzyMatch | null {
   const haystack = text.slice(0, MAX_TEXT_LENGTH);
   if (!term || term.length > haystack.length) return null;
 
-  const wordStarts = Array.from({ length: haystack.length }, (_, index) => startsWord(haystack, index));
+  // Letter by letter, because some letters get longer in lower case.
+  const needle = Array.from({ length: term.length }, (_, i) => term.charAt(i).toLowerCase());
+  const letters = Array.from({ length: haystack.length }, (_, i) => haystack.charAt(i).toLowerCase());
+
+  const placed = placeLetters(needle, letters, haystack);
+  if (placed && placed.score >= INSIDE_WORD_SCORE) return placed;
+
+  const start = letters.findIndex((_, at) => needle.every((letter, i) => letters[at + i] === letter));
+  if (start !== -1) return { score: INSIDE_WORD_SCORE, indices: needle.map((_, i) => start + i) };
+
+  return placed && placed.score >= MIN_SCORE ? placed : null;
+}
+
+function placeLetters(needle: string[], letters: string[], haystack: string): FuzzyMatch | null {
+  const isWordChar = letters.map((letter) => WORD_CHAR.test(letter));
+  const wordStarts = isWordChar.map((isChar, index) => isChar && !isWordChar[index - 1]);
+  const partStarts = letters.map((_, index) => startsWordPart(haystack, index));
 
   // placements[j]: the best way to match so far with the last letter at j.
   let placements: (Placement | undefined)[] = [];
 
-  for (let i = 0; i < term.length; i++) {
-    const letter = term.charAt(i).toLowerCase();
+  for (const [i, letter] of needle.entries()) {
     const next: (Placement | undefined)[] = [];
-    let bestBefore: Placement | undefined;
-    let bestInWord: Placement | undefined;
+    // The best placement that ends in this word, in the word before it, and before that.
+    let inWord: Placement | undefined;
+    let inPreviousWord: Placement | undefined;
+    let furtherBack: Placement | undefined;
 
-    for (let index = 0; index < haystack.length; index++) {
-      const wordStart = wordStarts[index];
-      if (wordStart) bestInWord = undefined;
+    for (let index = 0; index < letters.length; index++) {
+      if (wordStarts[index]) {
+        furtherBack = better(furtherBack, inPreviousWord);
+        inPreviousWord = inWord;
+        inWord = undefined;
+      }
+      const isStart = wordStarts[index] || partStarts[index];
 
-      if (haystack.charAt(index).toLowerCase() === letter) {
-        const placeAfter = (previous: Placement | undefined, points: number) =>
+      if (letters[index] === letter) {
+        const placeAfter = (
+          previous: Placement | undefined,
+          points: number,
+        ): Placement | undefined =>
           previous && { index, score: previous.score + points, previous };
 
         if (i === 0) {
-          next[index] = { index, score: wordStart ? 1 : 0.5 };
+          if (isStart) next[index] = { index, score: 1 };
         } else {
-          next[index] = better(
-            placeAfter(placements[index - 1], 1),
-            wordStart ? placeAfter(bestBefore, 1) : placeAfter(bestInWord, 0.3),
-          );
+          let best = placeAfter(placements[index - 1], NEXT_LETTER);
+          if (isStart) {
+            best = better(best, placeAfter(better(inPreviousWord, inWord), NEXT_WORD_START));
+            best = better(best, placeAfter(furtherBack, SKIPS_WORDS));
+          } else {
+            for (let skipped = 1; skipped <= MAX_SKIPPED_LETTERS; skipped++) {
+              // Only inside a word: a space is not a letter to leave out.
+              if (!isWordChar[index - skipped]) break;
+              best = better(best, placeAfter(placements[index - skipped - 1], SKIPS_LETTERS));
+            }
+          }
+          next[index] = best;
         }
       }
 
-      bestBefore = better(bestBefore, placements[index]);
-      bestInWord = better(bestInWord, placements[index]);
+      inWord = better(inWord, placements[index]);
     }
 
     if (next.length === 0) return null;
@@ -82,12 +126,9 @@ export function fuzzyMatch(term: string, text: string): FuzzyMatch | null {
   const best = placements.reduce(better, undefined);
   if (!best) return null;
 
-  const score = best.score / term.length;
-  if (score < MIN_SCORE) return null;
-
   const indices: number[] = [];
   for (let at: Placement | undefined = best; at; at = at.previous) {
     indices.unshift(at.index);
   }
-  return { score, indices };
+  return { score: best.score / needle.length, indices };
 }
