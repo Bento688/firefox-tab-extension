@@ -25,12 +25,13 @@ To go back to your previous tab, press `Ctrl+Space` and then `Enter`.
 | | Vim (default) | Standard |
 |---|---|---|
 | Move | `j` `k` | `↑` `↓` |
-| Switch to the tab | `Enter` | `Enter` |
+| Switch to the tab | `Enter` or `Space` | `Enter` |
 | Close the tab | `x` | `Alt+W` |
 | Reopen a closed tab | `X` | `Alt+Shift+W` |
 | Pin or unpin the tab | `p` | `Alt+P` |
 | Show all keys | `g?` | click "all keys" |
 | Open the settings | `gs` | in "all keys" |
+| Close the search | `q` or `Esc` | `Esc` |
 
 With Vim keys, you start in insert mode. Press `Esc` or `jk` for normal mode, where the keys above work. On a Mac, `Alt` is `Option`.
 
@@ -49,7 +50,7 @@ npm run build:firefox
 
 Then open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on**, and select `.output/firefox-mv3/manifest.json`. Firefox removes it when you close the browser.
 
-To build the store package, run `npm ci` and `npm run zip:firefox`. The unpacked result is in `.output/firefox-mv3/`. Version 0.1.1 was built with Node.js 22.19.0 and npm 11.8.0 on macOS.
+To build the store package, run `npm ci` and `npm run zip:firefox`. The unpacked result is in `.output/firefox-mv3/`. Version 0.1.2 was built with Node.js 22.19.0 and npm 11.8.0 on macOS.
 
 ## Good to know
 

@@ -20,13 +20,14 @@ Firefox blocks extensions on some pages, such as new tabs and settings. There, t
 
 Tab Telescope does not collect or send any data. Your settings stay in Firefox.
 
-## Release notes for 0.1.1
+## Release notes for 0.1.2
 
 New
 - Recently closed tabs show below the open ones. Press Enter to reopen one, or X to reopen it and stay in the search.
 - 12 themes, such as Everforest, Gruvbox, Catppuccin, and Tokyo Night.
 - Search signs: !git hides tabs with "git", 'git finds exactly "git", and ^git finds titles or addresses that start with "git".
 - A minimal bottom line without key hints. You can turn it on in the settings.
+- In normal mode, Space switches to the selected tab, and Q closes the search.
 - A new icon.
 
 Fixed
