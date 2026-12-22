@@ -15,7 +15,7 @@
 - `src/entrypoints/popup/` is the toolbar popup. The background also opens it where Firefox blocks scripts (`about:` pages, the add-ons store). Firefox fixes its position at the toolbar. A centered `windows.create()` window was tried and rejected: tiling window managers such as AeroSpace take it over.
 - `src/components/TabSearch.tsx` is the search UI shared by both. `TabSearchOverlay.tsx` wraps it in a modal `<dialog>`, which puts it above everything on the page, including fullscreen video and the page's own modals.
 - `src/lib/fuzzy.ts` and `search-tabs.ts` do the matching and ranking. cmdk only handles arrow keys, Enter, and Ctrl+J/K/N/P (`shouldFilter={false}`).
-- `src/lib/keymap.ts` maps all other keys to actions, per mode. When you change a key, also change its hint in `src/components/StatusLine.tsx`. Firefox always closes the toolbar popup on Escape, so Ctrl+[ leaves insert mode there.
+- `src/lib/vim.ts` holds normal mode: `parseKeys` turns typed keys into a command, and the other functions edit the search text. `x` and `p` act on tabs, so there is no yank or paste. `src/hooks/use-vim-line.ts` keeps the text, cursor, and undo history. `src/lib/keymap.ts` has the insert and standard keys. When you change a key, also change its hint in `src/components/StatusLine.tsx`. Firefox always closes the toolbar popup on Escape, so jk or Ctrl+[ leaves insert mode there.
 - Put manifest changes in `wxt.config.ts` or entrypoint options. The extension ID there must not change after publishing.
 
 ## Commands And Checks

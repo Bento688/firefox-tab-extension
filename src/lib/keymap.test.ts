@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { getKeyAction } from './keymap.ts';
+import { getInsertAction, getStandardAction, isJk } from './keymap.ts';
 
 const press = (key: string, extra = {}) => ({
   key,
@@ -10,53 +10,40 @@ const press = (key: string, extra = {}) => ({
   ctrlKey: false,
   metaKey: false,
   shiftKey: false,
-  repeat: false,
   ...extra,
 });
 
-test('insert mode only reacts to Escape and Ctrl+[', () => {
-  assert.equal(getKeyAction('insert', press('Escape')), 'normal');
-  assert.equal(getKeyAction('insert', press('[', { ctrlKey: true })), 'normal');
-  assert.equal(getKeyAction('insert', press('[')), null);
-  for (const key of ['j', 'k', 'x', 'd', 'p', 'i', '/']) {
-    assert.equal(getKeyAction('insert', press(key)), null);
+test('insert mode leaves plain letters to the search', () => {
+  for (const key of ['j', 'x', 'd', 'p', 'i', '/', '[', 'w', 'u', 'Enter']) {
+    assert.equal(getInsertAction(press(key)), null);
   }
 });
 
-test('normal mode keys', () => {
-  assert.equal(getKeyAction('normal', press('j')), 'down');
-  assert.equal(getKeyAction('normal', press('k')), 'up');
-  assert.equal(getKeyAction('normal', press('x')), 'close-tab');
-  assert.equal(getKeyAction('normal', press('p')), 'toggle-pin');
-  assert.equal(getKeyAction('normal', press('i')), 'insert');
-  assert.equal(getKeyAction('normal', press('Escape')), null);
-  assert.equal(getKeyAction('normal', press('z')), null);
+test('insert mode keys', () => {
+  assert.equal(getInsertAction(press('Escape')), 'leave-insert');
+  assert.equal(getInsertAction(press('[', { ctrlKey: true })), 'leave-insert');
+  assert.equal(getInsertAction(press('w', { ctrlKey: true })), 'delete-word');
+  assert.equal(getInsertAction(press('u', { ctrlKey: true })), 'delete-all');
+  assert.equal(getInsertAction(press('w', { metaKey: true })), null);
 });
 
-test('dd needs both presses, and another key breaks the sequence', () => {
-  assert.equal(getKeyAction('normal', press('d')), null);
-  assert.equal(getKeyAction('normal', press('d'), 'd'), 'close-tab');
-  assert.equal(getKeyAction('normal', press('j'), 'd'), 'down');
-});
+test('jk counts only when typed quickly', () => {
+  const at = (key: string, timeStamp: number, extra = {}) => ({ ...press(key, extra), timeStamp });
 
-test('normal mode leaves browser and cmdk shortcuts alone', () => {
-  assert.equal(getKeyAction('normal', press('p', { ctrlKey: true })), null);
-  assert.equal(getKeyAction('normal', press('x', { metaKey: true })), null);
-  assert.equal(getKeyAction('normal', press('x', { altKey: true })), null);
+  assert.equal(isJk(at('j', 1000), at('k', 1100)), true);
+  assert.equal(isJk(at('j', 1000), at('k', 1300)), true);
+  assert.equal(isJk(at('j', 1000), at('k', 1301)), false);
+  assert.equal(isJk(at('k', 1000), at('j', 1100)), false);
+  assert.equal(isJk(null, at('k', 1100)), false);
+  assert.equal(isJk(at('j', 1000, { ctrlKey: true }), at('k', 1100)), false);
+  assert.equal(isJk(at('j', 1000), at('k', 1100, { ctrlKey: true })), false);
 });
 
 test('standard mode needs Alt, also when the Mac types a symbol', () => {
-  assert.equal(getKeyAction('standard', press('w')), null);
-  assert.equal(getKeyAction('standard', press('Escape')), null);
-  assert.equal(getKeyAction('standard', press('w', { altKey: true, code: 'KeyW' })), 'close-tab');
-  assert.equal(getKeyAction('standard', press('∑', { altKey: true, code: 'KeyW' })), 'close-tab');
-  assert.equal(getKeyAction('standard', press('π', { altKey: true, code: 'KeyP' })), 'toggle-pin');
-  assert.equal(getKeyAction('standard', press('w', { altKey: true, ctrlKey: true })), null);
-});
-
-test('holding a key only repeats movement', () => {
-  assert.equal(getKeyAction('normal', press('j', { repeat: true })), 'down');
-  assert.equal(getKeyAction('normal', press('x', { repeat: true })), null);
-  assert.equal(getKeyAction('normal', press('d', { repeat: true }), 'd'), null);
-  assert.equal(getKeyAction('standard', press('w', { altKey: true, repeat: true })), null);
+  assert.equal(getStandardAction(press('w')), null);
+  assert.equal(getStandardAction(press('Escape')), null);
+  assert.equal(getStandardAction(press('w', { altKey: true, code: 'KeyW' })), 'close-tab');
+  assert.equal(getStandardAction(press('∑', { altKey: true, code: 'KeyW' })), 'close-tab');
+  assert.equal(getStandardAction(press('π', { altKey: true, code: 'KeyP' })), 'toggle-pin');
+  assert.equal(getStandardAction(press('w', { altKey: true, ctrlKey: true })), null);
 });

@@ -2,10 +2,12 @@ import { Command } from 'cmdk';
 import { GlobeIcon, PinIcon } from 'lucide-react';
 import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react';
 
-import { getKeyAction, type KeyMode } from '#lib/keymap';
+import { useVimLine } from '#hooks/use-vim-line';
+import { getInsertAction, getStandardAction, isJk, type KeyMode } from '#lib/keymap';
 import type { BackgroundMessage, TabInfo } from '#lib/messages';
 import { displayUrl, type SearchResult, searchTabs } from '#lib/search-tabs';
 import { cn } from '#lib/utils';
+import { parseKeys, type VimCommand } from '#lib/vim';
 
 type TabSearchProps = {
   className?: string;
@@ -14,16 +16,21 @@ type TabSearchProps = {
   onClose: () => void;
 };
 
+// Rows that Ctrl+D and Ctrl+U move, about half of the visible list.
+const HALF_PAGE = 7;
+
 const send = (message: BackgroundMessage) => browser.runtime.sendMessage(message);
 
 const TabSearch = ({ className, mode, onModeChange, onClose }: TabSearchProps) => {
   const [tabs, setTabs] = useState<TabInfo[] | null>(null);
-  const [query, setQuery] = useState('');
+  const vimLine = useVimLine(mode, onModeChange);
+  const { inputRef, text: query } = vimLine;
   // The id of the highlighted tab, as a string because cmdk works with strings.
   const [selected, setSelected] = useState('');
-  const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
-  const pendingKey = useRef('');
+  // Normal mode keys that don't make a full command yet, such as "d" or "2".
+  const pendingKeys = useRef('');
+  const previousInsertKey = useRef<globalThis.KeyboardEvent | null>(null);
 
   const results = useMemo(() => searchTabs(tabs ?? [], query), [tabs, query]);
 
@@ -58,47 +65,121 @@ const TabSearch = ({ className, mode, onModeChange, onClose }: TabSearchProps) =
     listRef.current?.querySelector(`[data-value="${id}"]`)?.scrollIntoView({ block: 'nearest' });
   }
 
-  function closeTab(index: number) {
-    // Move off the tab before it goes away, or cmdk jumps to the top of the list.
-    select(results[index + 1] ?? results[index - 1]);
-    send({ type: 'close-tab', tabId: results[index]!.tab.id }).finally(loadTabs);
+  const selectedIndex = () => results.findIndex(({ tab }) => String(tab.id) === selected);
+
+  /** Moves the highlight. A single step wraps around, a longer one stops at the end. */
+  function moveSelection(rows: number) {
+    const last = results.length - 1;
+    const target = selectedIndex() + rows;
+    if (Math.abs(rows) === 1 && target < 0) select(results[last]);
+    else if (Math.abs(rows) === 1 && target > last) select(results[0]);
+    else select(results[Math.max(0, Math.min(target, last))]);
   }
 
-  function togglePin({ id, pinned }: TabInfo) {
-    send({ type: 'pin-tab', tabId: id, pinned: !pinned }).finally(loadTabs);
+  function closeSelectedTab() {
+    const index = selectedIndex();
+    const result = results[index];
+    if (!result) return;
+    // Move off the tab before it goes away, or cmdk jumps to the top of the list.
+    select(results[index + 1] ?? results[index - 1]);
+    send({ type: 'close-tab', tabId: result.tab.id }).finally(loadTabs);
+  }
+
+  function togglePinSelectedTab() {
+    const tab = results[selectedIndex()]?.tab;
+    if (tab) send({ type: 'pin-tab', tabId: tab.id, pinned: !tab.pinned }).finally(loadTabs);
+  }
+
+  function runCommand(command: VimCommand) {
+    switch (command.type) {
+      case 'down':
+        return moveSelection(command.count);
+      case 'up':
+        return moveSelection(-command.count);
+      case 'first':
+        return select(results[Math.min(command.row ?? 1, results.length) - 1]);
+      case 'last':
+        return select(results[Math.min(command.row ?? results.length, results.length) - 1]);
+      case 'close-tab':
+        return closeSelectedTab();
+      case 'toggle-pin':
+        return togglePinSelectedTab();
+      default:
+        return vimLine.run(command);
+    }
   }
 
   function handleKeyDown(event: KeyboardEvent) {
     // Escape and letters belong to the input method while it is composing.
     if (event.nativeEvent.isComposing || event.keyCode === 229) return;
 
-    const action = getKeyAction(mode, event.nativeEvent, pendingKey.current);
-    pendingKey.current = mode === 'normal' && !action && !event.repeat ? event.key : '';
-
-    // Plain keys must do nothing else in normal mode, such as open Firefox's quick find.
-    const isPlainKey = event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey;
-    if (action || (mode === 'normal' && isPlainKey)) event.preventDefault();
-
-    const index = results.findIndex(({ tab }) => String(tab.id) === selected);
-    const current = results[index];
-
-    switch (action) {
-      case 'down':
-        select(results[index + 1] ?? results[0]);
-        break;
-      case 'up':
-        select(results[index - 1] ?? results.at(-1));
-        break;
-      case 'close-tab':
-        if (current) closeTab(index);
-        break;
-      case 'toggle-pin':
-        if (current) togglePin(current.tab);
-        break;
-      case 'insert':
+    switch (mode) {
       case 'normal':
-        onModeChange(action);
-        break;
+        return handleNormalKey(event);
+      case 'insert':
+        return handleInsertKey(event);
+      case 'standard':
+        return handleStandardKey(event);
+    }
+  }
+
+  function handleInsertKey(event: KeyboardEvent) {
+    const previous = previousInsertKey.current;
+    previousInsertKey.current = event.nativeEvent;
+
+    if (isJk(previous, event.nativeEvent)) {
+      event.preventDefault();
+      // The j is already in the search, so that typing it has no delay.
+      vimLine.leaveInsert('j');
+      return;
+    }
+
+    const action = getInsertAction(event.nativeEvent);
+    if (!action) return;
+    event.preventDefault();
+    if (action === 'leave-insert') vimLine.leaveInsert();
+    else vimLine.deleteBeforeCaret(action === 'delete-word' ? 'word' : 'all');
+  }
+
+  function handleStandardKey(event: KeyboardEvent) {
+    const action = getStandardAction(event.nativeEvent);
+    if (!action) return;
+    event.preventDefault();
+    // Holding a key down must not close a whole row of tabs.
+    if (event.repeat) return;
+    if (action === 'close-tab') closeSelectedTab();
+    else togglePinSelectedTab();
+  }
+
+  function handleNormalKey(event: KeyboardEvent) {
+    const { key, ctrlKey, altKey, metaKey } = event;
+    if (['Shift', 'Control', 'Alt', 'Meta', 'CapsLock'].includes(key)) return;
+
+    const pending = pendingKeys.current;
+    pendingKeys.current = '';
+
+    if (ctrlKey && !altKey && !metaKey && ['d', 'u', 'r'].includes(key)) {
+      event.preventDefault();
+      if (key === 'r') vimLine.redo();
+      else moveSelection(key === 'd' ? HALF_PAGE : -HALF_PAGE);
+      return;
+    }
+    if (ctrlKey || altKey || metaKey) return;
+
+    // Escape first cancels an unfinished command, and only then closes the search.
+    if (key === 'Escape' && pending) return event.preventDefault();
+
+    const letter = { ArrowLeft: 'h', Backspace: 'h', ArrowRight: 'l' }[key] ?? key;
+    if (letter.length > 1) return;
+
+    // Keys without a meaning must not reach Firefox, which opens quick find on '.
+    event.preventDefault();
+    const command = parseKeys(pending + letter);
+    if (command === 'incomplete') {
+      pendingKeys.current = pending + letter;
+    } else if (command) {
+      const actsOnTab = command.type === 'close-tab' || command.type === 'toggle-pin';
+      if (!(event.repeat && actsOnTab)) runCommand(command);
     }
   }
 
@@ -123,10 +204,11 @@ const TabSearch = ({ className, mode, onModeChange, onClose }: TabSearchProps) =
         <Command.Input
           ref={inputRef}
           value={query}
-          onValueChange={setQuery}
+          onValueChange={vimLine.setText}
+          onClick={vimLine.moveToClick}
           readOnly={mode === 'normal'}
           placeholder="Search tabs"
-          className="min-w-0 flex-1 bg-transparent caret-primary outline-none placeholder:text-muted-foreground"
+          className="min-w-0 flex-1 bg-transparent caret-primary selection:bg-primary selection:text-background outline-none placeholder:text-muted-foreground"
         />
         {tabs && (
           <span className="shrink-0 text-muted-foreground tabular-nums">

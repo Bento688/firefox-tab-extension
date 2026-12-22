@@ -9,12 +9,12 @@ const HINTS: Record<KeyMode, Hint[]> = {
   insert: [
     ['↑↓', 'move'],
     ['enter', 'switch'],
-    ['esc', 'normal mode'],
+    ['esc/jk', 'normal mode'],
   ],
   normal: [
     ['j/k', 'move'],
     ['enter', 'switch'],
-    ['x/dd', 'close tab'],
+    ['x', 'close tab'],
     ['p', 'pin'],
     ['i', 'search'],
     ['esc', 'quit'],
@@ -32,7 +32,7 @@ const HINTS: Record<KeyMode, Hint[]> = {
 const POPUP_INSERT_HINTS: Hint[] = [
   ['↑↓', 'move'],
   ['enter', 'switch'],
-  ['ctrl+[', 'normal mode'],
+  ['jk', 'normal mode'],
   ['esc', 'quit'],
 ];
 

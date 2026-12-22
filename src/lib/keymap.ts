@@ -1,58 +1,63 @@
 // "standard" is the setup without Vim keys. The other two are the Vim modes.
 export type KeyMode = 'insert' | 'normal' | 'standard';
 
-export type KeyAction = 'down' | 'up' | 'close-tab' | 'toggle-pin' | 'insert' | 'normal';
-
-type KeyPress = Pick<
+export type KeyPress = Pick<
   KeyboardEvent,
-  'key' | 'code' | 'altKey' | 'ctrlKey' | 'metaKey' | 'shiftKey' | 'repeat'
+  'key' | 'code' | 'altKey' | 'ctrlKey' | 'metaKey' | 'shiftKey'
 >;
 
-const NORMAL_KEYS: Record<string, KeyAction> = {
-  j: 'down',
-  k: 'up',
-  x: 'close-tab',
-  dd: 'close-tab',
-  p: 'toggle-pin',
-  i: 'insert',
-  a: 'insert',
-  '/': 'insert',
-};
+// Not listed here: cmdk handles the arrow keys, Enter, and Ctrl+J/K/N/P, and the
+// browser handles the Escape that closes the search. Normal mode is in vim.ts.
 
-const STANDARD_ALT_KEYS: Record<string, KeyAction> = {
-  w: 'close-tab',
-  p: 'toggle-pin',
-};
+export type InsertAction = 'leave-insert' | 'delete-word' | 'delete-all';
 
-/**
- * Finds what a key press does in the given mode. `pending` is the first key of
- * an unfinished sequence, such as the first d of dd.
- *
- * Not listed here: cmdk handles the arrow keys, Enter, and Ctrl+J/K/N/P, and
- * the browser handles the Escape that closes the search.
- */
-export function getKeyAction(mode: KeyMode, press: KeyPress, pending = ''): KeyAction | null {
-  const action = findAction(mode, press, pending);
-  // Holding a key down must not close a whole row of tabs.
-  if (press.repeat && action !== 'down' && action !== 'up') return null;
-  return action;
+export function getInsertAction({ key, altKey, ctrlKey, metaKey }: KeyPress): InsertAction | null {
+  if (key === 'Escape') return 'leave-insert';
+  if (!ctrlKey || altKey || metaKey) return null;
+  switch (key) {
+    // Vim's other Escape. The toolbar popup needs it, because Firefox always
+    // closes that on Escape.
+    case '[':
+      return 'leave-insert';
+    case 'w':
+      return 'delete-word';
+    case 'u':
+      return 'delete-all';
+    default:
+      return null;
+  }
 }
 
-function findAction(mode: KeyMode, press: KeyPress, pending: string): KeyAction | null {
-  const { key, altKey } = press;
-  const otherModifier = press.ctrlKey || press.metaKey;
+// How long after j a k still counts as jk, in milliseconds.
+const JK_TIMEOUT = 300;
 
-  switch (mode) {
-    case 'insert':
-      // Ctrl+[ is Vim's other Escape. The toolbar popup needs it, because
-      // Firefox always closes that on Escape.
-      return key === 'Escape' || (key === '[' && press.ctrlKey) ? 'normal' : null;
-    case 'normal':
-      if (altKey || otherModifier) return null;
-      return NORMAL_KEYS[pending + key] ?? NORMAL_KEYS[key] ?? null;
-    case 'standard':
-      if (!altKey || otherModifier || press.shiftKey) return null;
-      return STANDARD_ALT_KEYS[letterOf(press)] ?? null;
+type TimedKeyPress = KeyPress & Pick<KeyboardEvent, 'timeStamp'>;
+
+/** Typing jk quickly leaves insert mode. A slower j and k are normal letters. */
+export function isJk(previous: TimedKeyPress | null, press: TimedKeyPress) {
+  return (
+    previous !== null &&
+    isPlain(previous, 'j') &&
+    isPlain(press, 'k') &&
+    press.timeStamp - previous.timeStamp <= JK_TIMEOUT
+  );
+}
+
+function isPlain(press: KeyPress, key: string) {
+  return press.key === key && !press.altKey && !press.ctrlKey && !press.metaKey;
+}
+
+export type StandardAction = 'close-tab' | 'toggle-pin';
+
+export function getStandardAction(press: KeyPress): StandardAction | null {
+  if (!press.altKey || press.ctrlKey || press.metaKey || press.shiftKey) return null;
+  switch (letterOf(press)) {
+    case 'w':
+      return 'close-tab';
+    case 'p':
+      return 'toggle-pin';
+    default:
+      return null;
   }
 }
 
