@@ -3,7 +3,7 @@
 ## Product
 
 - A keyboard-first tab switcher that also works with the mouse: search open tabs and jump to one. Inspired by the "Tab Search" extension, Vimium's `T` command, the AltTab macOS app, and Neovim Telescope.
-- Works: fuzzy search over title and URL, Enter or click to switch, close and pin tabs. Two key setups: Vim (default; opens in insert mode) and standard. Clicking the mode label at the bottom left switches between them. Lists tabs from all windows, most recently used first, with the current tab last. Firefox first, Chrome later.
+- Works: fuzzy search over title and URL, Enter or click to switch, close and pin tabs. Two key setups: Vim (default; opens in insert mode) and standard. Clicking the mode label at the bottom left switches between them. Lists tabs from all windows, pinned tabs first, then most recently used, with the current tab last. The highlight starts on the previously used tab, so the shortcut and Enter go back to it. Firefox first, Chrome later.
 - Publishing to the Firefox Add-ons store is a possible goal, so keep permissions small.
 
 ## Runtime Shape
@@ -13,7 +13,7 @@
 - `src/entrypoints/tab-search.content/index.tsx` mounts the overlay in WXT's Shadow DOM and must keep `cssInjectionMode: 'ui'` so extension styles do not leak into webpages. It uses `registration: 'runtime'` without `matches`: the background injects it when the shortcut is first pressed on a page. This needs only `activeTab` and `scripting`. Adding `matches` would request access to those sites.
 - Keep the shadow root `mode: 'closed'`. An open one lets the page read every tab title and URL.
 - `src/entrypoints/popup/` is the toolbar popup. The background also opens it where Firefox blocks scripts (`about:` pages, the add-ons store). Firefox fixes its position at the toolbar. A centered `windows.create()` window was tried and rejected: tiling window managers such as AeroSpace take it over.
-- `src/components/TabSearch.tsx` is the search UI shared by both. `TabSearchOverlay.tsx` wraps it in a modal `<dialog>`, which puts it above everything on the page, including fullscreen video and the page's own modals.
+- `src/components/TabSearch.tsx` is the search UI shared by both. `TabSearchOverlay.tsx` wraps it in a modal `<dialog>`, which puts it above everything on the page, including fullscreen video and the page's own modals. Its size can be changed by dragging the edges or, in normal mode, with `+`, `-`, and `=`, and is saved by `src/hooks/use-overlay-size.ts`.
 - `src/lib/fuzzy.ts` and `search-tabs.ts` do the matching and ranking. cmdk only handles arrow keys, Enter, and Ctrl+J/K/N/P (`shouldFilter={false}`).
 - `src/lib/vim.ts` holds normal mode: `parseKeys` turns typed keys into a command, and the other functions edit the search text. `x` and `p` act on tabs, so there is no yank or paste. `src/hooks/use-vim-line.ts` keeps the text, cursor, and undo history. `src/lib/keymap.ts` has the insert and standard keys. When you change a key, also change its hint in `src/components/StatusLine.tsx`. Firefox always closes the toolbar popup on Escape, so jk or Ctrl+[ leaves insert mode there.
 - Put manifest changes in `wxt.config.ts` or entrypoint options. The extension ID there must not change after publishing.
@@ -36,6 +36,6 @@
 ## Possible Next Steps
 
 - Cheatsheet of all keys on `g?`.
-- Settings page for a custom shortcut (Firefox already offers one under `about:addons` > Manage Extension Shortcuts).
+- Settings page for the overlay size, the key setup, and maybe the shortcut (Firefox already offers that one under `about:addons` > Manage Extension Shortcuts). Don't add Option/Alt keys for resizing: it is too rare to need them.
 - Chrome support: PNG icons, and a check of `runtime.onMessage` listeners that return promises.
 - Add-ons store listing: screenshots and a privacy note.

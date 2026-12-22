@@ -17,6 +17,7 @@ const HINTS: Record<KeyMode, Hint[]> = {
     ['x', 'close tab'],
     ['p', 'pin'],
     ['i', 'search'],
+    ['+/-', 'size'],
     ['esc', 'quit'],
   ],
   standard: [
@@ -28,13 +29,13 @@ const HINTS: Record<KeyMode, Hint[]> = {
   ],
 };
 
-// In the toolbar popup, Escape always closes the search.
-const POPUP_INSERT_HINTS: Hint[] = [
-  ['↑↓', 'move'],
-  ['enter', 'switch'],
-  ['jk', 'normal mode'],
-  ['esc', 'quit'],
-];
+/** In the toolbar popup, Escape always closes the search, and the size is fixed. */
+function getPopupHints(mode: KeyMode): Hint[] {
+  if (mode === 'insert') {
+    return [['↑↓', 'move'], ['enter', 'switch'], ['jk', 'normal mode'], ['esc', 'quit']];
+  }
+  return HINTS[mode].filter(([, action]) => action !== 'size');
+}
 
 type StatusLineProps = {
   className?: string;
@@ -58,8 +59,9 @@ const StatusLine = ({ className, mode, isPopup = false, onToggleKeybindings }: S
     >
       --{mode}--
     </button>
-    <div className="flex gap-4 whitespace-nowrap">
-      {(isPopup && mode === 'insert' ? POPUP_INSERT_HINTS : HINTS[mode]).map(([keys, action]) => (
+    {/* Hints that don't fit wrap to a second row, which is cut off. */}
+    <div className="flex h-4 flex-wrap justify-end gap-x-4 overflow-hidden whitespace-nowrap">
+      {(isPopup ? getPopupHints(mode) : HINTS[mode]).map(([keys, action]) => (
         <span key={action}>
           <kbd className="font-mono text-primary">{keys}</kbd> {action}
         </span>

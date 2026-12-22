@@ -4,24 +4,23 @@ import { type KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react'
 
 import { useVimLine } from '#hooks/use-vim-line';
 import { getInsertAction, getStandardAction, isJk, type KeyMode } from '#lib/keymap';
-import type { BackgroundMessage, TabInfo } from '#lib/messages';
+import type { BackgroundMessage, TabInfo, TabList } from '#lib/messages';
 import { displayUrl, type SearchResult, searchTabs } from '#lib/search-tabs';
 import { cn } from '#lib/utils';
-import { parseKeys, type VimCommand } from '#lib/vim';
+import { parseKeys, type ResizeCommand, type VimCommand } from '#lib/vim';
 
 type TabSearchProps = {
   className?: string;
   mode: KeyMode;
   onModeChange: (mode: KeyMode) => void;
+  // Left out where the size is fixed.
+  onResize?: (change: ResizeCommand['type']) => void;
   onClose: () => void;
 };
 
-// Rows that Ctrl+D and Ctrl+U move, about half of the visible list.
-const HALF_PAGE = 7;
-
 const send = (message: BackgroundMessage) => browser.runtime.sendMessage(message);
 
-const TabSearch = ({ className, mode, onModeChange, onClose }: TabSearchProps) => {
+const TabSearch = ({ className, mode, onModeChange, onResize, onClose }: TabSearchProps) => {
   const [tabs, setTabs] = useState<TabInfo[] | null>(null);
   const vimLine = useVimLine(mode, onModeChange);
   const { inputRef, text: query } = vimLine;
@@ -34,11 +33,22 @@ const TabSearch = ({ className, mode, onModeChange, onClose }: TabSearchProps) =
 
   const results = useMemo(() => searchTabs(tabs ?? [], query), [tabs, query]);
 
-  const loadTabs = () => send({ type: 'get-tabs' }).then(setTabs);
+  const getTabs = (): Promise<TabList> => send({ type: 'get-tabs' });
+  const reloadTabs = () => getTabs().then((list) => setTabs(list.tabs));
 
   useEffect(() => {
-    loadTabs();
+    getTabs().then((list) => {
+      setTabs(list.tabs);
+      // Start on the previous tab, so that Enter goes back to it. Pinned tabs
+      // can be listed above it.
+      setSelected(String(list.previousTabId ?? ''));
+    });
   }, []);
+
+  useEffect(() => {
+    // The highlighted tab moves when it gets pinned, and can start below the pinned tabs.
+    scrollToTab(selected);
+  }, [tabs]);
 
   useEffect(() => {
     const focusInput = () => inputRef.current?.focus();
@@ -62,6 +72,10 @@ const TabSearch = ({ className, mode, onModeChange, onClose }: TabSearchProps) =
   function select(result: SearchResult | undefined) {
     const id = result ? String(result.tab.id) : '';
     setSelected(id);
+    scrollToTab(id);
+  }
+
+  function scrollToTab(id: string) {
     listRef.current?.querySelector(`[data-value="${id}"]`)?.scrollIntoView({ block: 'nearest' });
   }
 
@@ -76,18 +90,26 @@ const TabSearch = ({ className, mode, onModeChange, onClose }: TabSearchProps) =
     else select(results[Math.max(0, Math.min(target, last))]);
   }
 
+  /** Half of the rows that fit in the list, for Ctrl+D and Ctrl+U. */
+  function halfPage() {
+    const list = listRef.current;
+    const row = list?.querySelector<HTMLElement>('[data-value]');
+    if (!list || !row) return 1;
+    return Math.max(1, Math.round(list.clientHeight / row.offsetHeight / 2));
+  }
+
   function closeSelectedTab() {
     const index = selectedIndex();
     const result = results[index];
     if (!result) return;
     // Move off the tab before it goes away, or cmdk jumps to the top of the list.
     select(results[index + 1] ?? results[index - 1]);
-    send({ type: 'close-tab', tabId: result.tab.id }).finally(loadTabs);
+    send({ type: 'close-tab', tabId: result.tab.id }).finally(reloadTabs);
   }
 
   function togglePinSelectedTab() {
     const tab = results[selectedIndex()]?.tab;
-    if (tab) send({ type: 'pin-tab', tabId: tab.id, pinned: !tab.pinned }).finally(loadTabs);
+    if (tab) send({ type: 'pin-tab', tabId: tab.id, pinned: !tab.pinned }).finally(reloadTabs);
   }
 
   function runCommand(command: VimCommand) {
@@ -104,6 +126,10 @@ const TabSearch = ({ className, mode, onModeChange, onClose }: TabSearchProps) =
         return closeSelectedTab();
       case 'toggle-pin':
         return togglePinSelectedTab();
+      case 'grow':
+      case 'shrink':
+      case 'reset-size':
+        return onResize?.(command.type);
       default:
         return vimLine.run(command);
     }
@@ -145,10 +171,7 @@ const TabSearch = ({ className, mode, onModeChange, onClose }: TabSearchProps) =
     const action = getStandardAction(event.nativeEvent);
     if (!action) return;
     event.preventDefault();
-    // Holding a key down must not close a whole row of tabs.
-    if (event.repeat) return;
-    if (action === 'close-tab') closeSelectedTab();
-    else togglePinSelectedTab();
+    if (!isRepeatedTabAction(event, action)) runCommand({ type: action });
   }
 
   function handleNormalKey(event: KeyboardEvent) {
@@ -161,7 +184,7 @@ const TabSearch = ({ className, mode, onModeChange, onClose }: TabSearchProps) =
     if (ctrlKey && !altKey && !metaKey && ['d', 'u', 'r'].includes(key)) {
       event.preventDefault();
       if (key === 'r') vimLine.redo();
-      else moveSelection(key === 'd' ? HALF_PAGE : -HALF_PAGE);
+      else moveSelection(key === 'd' ? halfPage() : -halfPage());
       return;
     }
     if (ctrlKey || altKey || metaKey) return;
@@ -178,8 +201,7 @@ const TabSearch = ({ className, mode, onModeChange, onClose }: TabSearchProps) =
     if (command === 'incomplete') {
       pendingKeys.current = pending + letter;
     } else if (command) {
-      const actsOnTab = command.type === 'close-tab' || command.type === 'toggle-pin';
-      if (!(event.repeat && actsOnTab)) runCommand(command);
+      if (!isRepeatedTabAction(event, command.type)) runCommand(command);
     }
   }
 
@@ -246,6 +268,10 @@ const TabSearch = ({ className, mode, onModeChange, onClose }: TabSearchProps) =
     </Command>
   );
 };
+
+/** Holding a key down must not close a whole row of tabs. */
+const isRepeatedTabAction = (event: KeyboardEvent, action: string) =>
+  event.repeat && (action === 'close-tab' || action === 'toggle-pin');
 
 const TabIcon = ({ url }: { url?: string }) => {
   const [failed, setFailed] = useState(false);

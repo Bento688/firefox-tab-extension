@@ -6,6 +6,12 @@ export type TabInfo = {
   pinned: boolean;
 };
 
+export type TabList = {
+  tabs: TabInfo[];
+  // The tab used before the current one.
+  previousTabId?: number;
+};
+
 // Sent by the background to the overlay.
 export type OverlayMessage = { type: 'toggle-overlay' };
 

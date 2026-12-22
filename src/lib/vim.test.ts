@@ -124,6 +124,9 @@ test('tab commands', () => {
   assert.deepEqual(parseKeys('3G'), { type: 'last', row: 3 });
   assert.deepEqual(parseKeys('x'), { type: 'close-tab' });
   assert.deepEqual(parseKeys('p'), { type: 'toggle-pin' });
+  assert.deepEqual(parseKeys('+'), { type: 'grow' });
+  assert.deepEqual(parseKeys('-'), { type: 'shrink' });
+  assert.deepEqual(parseKeys('='), { type: 'reset-size' });
 });
 
 test('unfinished and unknown keys', () => {

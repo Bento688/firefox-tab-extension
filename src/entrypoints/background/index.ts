@@ -1,6 +1,6 @@
 import { browser } from 'wxt/browser';
 
-import type { BackgroundMessage, OverlayMessage, TabInfo } from '#lib/messages';
+import type { BackgroundMessage, OverlayMessage, TabList } from '#lib/messages';
 
 export default defineBackground(() => {
   browser.commands.onCommand.addListener((command, tab) => {
@@ -62,27 +62,33 @@ async function injectOverlay(tabId: number) {
   }
 }
 
-/** Most recently used first, with the current tab last. */
-async function getTabs(): Promise<TabInfo[]> {
+/** Pinned tabs first. Both groups are sorted by last use, with the current tab last. */
+async function getTabs(): Promise<TabList> {
   const [tabs, [current]] = await Promise.all([
     browser.tabs.query({}),
     browser.tabs.query({ active: true, lastFocusedWindow: true }),
   ]);
 
-  return tabs
+  const recent = tabs
     .filter((tab) => tab.id !== undefined && !(tab as { hidden?: boolean }).hidden)
     .sort((a, b) => {
       if (a.id === current?.id) return 1;
       if (b.id === current?.id) return -1;
       return (b.lastAccessed ?? 0) - (a.lastAccessed ?? 0);
-    })
-    .map((tab) => ({
-      id: tab.id!,
-      title: tab.title || tab.url || 'Untitled',
-      url: tab.url ?? '',
-      favIconUrl: tab.favIconUrl,
-      pinned: tab.pinned,
-    }));
+    });
+
+  return {
+    previousTabId: recent[0]?.id,
+    tabs: recent
+      .toSorted((a, b) => Number(b.pinned) - Number(a.pinned))
+      .map((tab) => ({
+        id: tab.id!,
+        title: tab.title || tab.url || 'Untitled',
+        url: tab.url ?? '',
+        favIconUrl: tab.favIconUrl,
+        pinned: tab.pinned,
+      })),
+  };
 }
 
 async function activateTab(tabId: number) {
