@@ -28,8 +28,6 @@ const ResizeHandles = ({ getSize, onResize }: ResizeHandlesProps) => {
   const drag = useRef<{ x: number; y: number; size: Size } | null>(null);
 
   function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
-    // Keeps the focus in the search.
-    event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
     drag.current = { x: event.clientX, y: event.clientY, size: getSize() };
   }
@@ -38,6 +36,8 @@ const ResizeHandles = ({ getSize, onResize }: ResizeHandlesProps) => {
     <div
       key={className}
       className={cn('absolute touch-none', className)}
+      // Keeps the focus in the search.
+      onMouseDown={(event) => event.preventDefault()}
       onPointerDown={handlePointerDown}
       onPointerMove={(event) => {
         const start = drag.current;

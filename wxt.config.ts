@@ -10,11 +10,8 @@ export default defineConfig({
     // activeTab gives access to the current page only when the shortcut is pressed.
     // storage remembers the settings, and sessions reopens closed tabs.
     permissions: ['tabs', 'activeTab', 'scripting', 'storage', 'sessions'],
-    // The overlay loads its styles from inside the page. WXT adds this entry
-    // itself only for content scripts that list the sites they run on.
-    web_accessible_resources: [
-      { resources: ['content-scripts/tab-search.css'], matches: ['<all_urls>'] },
-    ],
+    // The overlay is a page of the extension, in a frame on the webpage.
+    web_accessible_resources: [{ resources: ['overlay.html'], matches: ['<all_urls>'] }],
     icons: { 48: 'icon.svg' },
     action: {
       default_title: 'Tab Telescope',

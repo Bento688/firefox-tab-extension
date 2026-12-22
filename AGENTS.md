@@ -10,8 +10,9 @@
 
 - This is a WXT, React, and TypeScript Firefox Manifest V3 extension. `wxt.config.ts` and source files under `src/` (`srcDir: 'src'`) generate the extension in `.output/firefox-mv3/`.
 - `src/entrypoints/background/index.ts` listens for the `toggle-tab-search` command, and lists and activates tabs for the UI. The background file must be `.ts` or `.js`: WXT treats `background/index.tsx` as an unlisted script and leaves it out of the manifest.
-- `src/entrypoints/tab-search.content/index.tsx` mounts the overlay in WXT's Shadow DOM and must keep `cssInjectionMode: 'ui'` so extension styles do not leak into webpages. It uses `registration: 'runtime'` without `matches`: the background injects it when the shortcut is first pressed on a page. This needs only `activeTab` and `scripting`. Adding `matches` would request access to those sites.
-- Keep the shadow root `mode: 'closed'`. An open one lets the page read every tab title and URL.
+- `src/entrypoints/overlay/` is the overlay: a page of the extension that covers the webpage in a transparent `<iframe>`. Keep it in a frame: Vimium and other extensions take the keys typed in any element of the webpage itself. Firefox gives this page only the APIs of a content script (`runtime`, `storage`), so it asks the background for everything else.
+- `src/entrypoints/tab-search.content/index.tsx` adds that frame to the webpage, in WXT's Shadow DOM, and opens and closes it. It uses `registration: 'runtime'` without `matches`: the background injects it when the shortcut is first pressed on a page. This needs only `activeTab` and `scripting`. Adding `matches` would request access to those sites.
+- Keep the shadow root `mode: 'closed'` and the `is-overlay` check. Without them, a webpage could reach the frame, or show the overlay in a frame of its own to trick the user into clicking on tabs.
 - `src/entrypoints/popup/` is the toolbar popup. The background also opens it where Firefox blocks scripts (`about:` pages, the add-ons store). Firefox fixes its position at the toolbar. A centered `windows.create()` window was tried and rejected: tiling window managers such as AeroSpace take it over.
 - `src/components/TabSearch.tsx` is the search UI shared by both. `TabSearchOverlay.tsx` wraps it in a modal `<dialog>`, which puts it above everything on the page, including fullscreen video and the page's own modals. Its size can be changed by dragging the edges or, in normal mode, with `+`, `-`, and `=`, and is saved.
 - `src/entrypoints/options/` is the settings page (`gs`, or the button in the standard cheatsheet). `src/lib/settings.ts` defines what is saved. The page only links to Firefox's own page for the shortcut. Don't add Option/Alt keys for rare actions such as resizing: they belong here.
@@ -30,11 +31,10 @@
 ## UI Tooling
 
 - Tailwind CSS v4 is configured through `@tailwindcss/vite` in `wxt.config.ts`; do not add a separate `vite.config.ts` or a Tailwind config file.
-- `src/assets/tailwind.css` contains the theme: shadcn variables with Everforest dark colors. Use those variables in components instead of fixed Tailwind colors. Theme variables use `:root, :host`, so they work in both the popup and the overlay. The overlay's `dark` class goes on an element inside the shadow root, because a page's own `.dark` rules would apply to the host.
+- `src/assets/themes.css` contains the themes, as shadcn variables. Everforest is the default. Use those variables in components instead of fixed Tailwind colors. `data-theme` selects a theme: on the `<html>` of the popup and the settings page, and on the `<dialog>` of the overlay. The overlay's `<html>` has no theme or `dark` class, because its `color-scheme` would make the frame opaque.
 - The user can change the text size. The overlay and the popup set it in pixels on their outer element, so inside them use `em` for text and icon sizes.
-- WXT's PostCSS `rem` conversion prevents host pages from changing Tailwind/shadcn sizing through their root font size.
 - Shadcn uses package import aliases from `package.json`. Keep `components.json` aliases as `#components`, `#lib`, and `#hooks`; using WXT's generated `@` alias makes the shadcn CLI write outside this repository.
-- Add shadcn components with `npx shadcn@latest add <component>`. Components that use portals must target the Shadow DOM instead of the webpage's `document.body`.
+- Add shadcn components with `npx shadcn@latest add <component>`. In the overlay, components that use portals must target an element inside its `<dialog>`, because the rest of the page is behind it.
 
 ## Possible Next Steps
 

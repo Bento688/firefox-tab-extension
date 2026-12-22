@@ -6,7 +6,7 @@ import TabSearch from '#components/TabSearch';
 import { useKeyMode } from '#hooks/use-key-mode';
 import { overlayStyle, useOverlaySize } from '#hooks/use-overlay-size';
 import { useSetting } from '#hooks/use-setting';
-import type { OverlayMessage } from '#lib/messages';
+import type { BackgroundMessage, FrameMessage } from '#lib/messages';
 import { fontSizeSetting, type Size, type Theme, themeSetting } from '#lib/settings';
 import type { ResizeCommand } from '#lib/vim';
 
@@ -14,29 +14,26 @@ import type { ResizeCommand } from '#lib/vim';
 const RESIZE_STEP = { width: 60, height: 40 };
 
 const TabSearchOverlay = () => {
-  // The background adds this script when the shortcut is pressed, so it starts open.
+  // This page is loaded when the shortcut is pressed, so it starts open.
   const [open, setOpen] = useState(true);
   const { size, resize, resetSize } = useOverlaySize();
   const [fontSize] = useSetting(fontSizeSetting);
   const [theme] = useSetting(themeSetting);
 
   useEffect(() => {
-    function handleMessage(message: OverlayMessage) {
-      if (message.type === 'toggle-overlay') setOpen((prev) => !prev);
+    function handleMessage(event: MessageEvent<FrameMessage>) {
+      if (event.source === window.parent) setOpen(event.data === 'open');
     }
 
-    // Don't leave the overlay open in a tab the user has moved away from.
-    function handleVisibilityChange() {
-      if (document.hidden) setOpen(false);
-    }
-
-    browser.runtime.onMessage.addListener(handleMessage);
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-    return () => {
-      browser.runtime.onMessage.removeListener(handleMessage);
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
-    };
+    window.addEventListener('message', handleMessage);
+    return () => window.removeEventListener('message', handleMessage);
   }, []);
+
+  function close() {
+    setOpen(false);
+    const message: BackgroundMessage = { type: 'close-overlay' };
+    browser.runtime.sendMessage(message);
+  }
 
   if (!open || !size || !fontSize || !theme) return null;
   return (
@@ -46,7 +43,7 @@ const TabSearchOverlay = () => {
       theme={theme}
       onResize={resize}
       onResetSize={resetSize}
-      onClose={() => setOpen(false)}
+      onClose={close}
     />
   );
 };
@@ -71,8 +68,7 @@ const OverlayDialog = ({
   const dialogRef = useRef<HTMLDialogElement>(null);
   const { mode, setMode, helpOpen, setHelpOpen, toggleKeybindings } = useKeyMode();
 
-  // A modal <dialog> sits above everything on the page (even fullscreen video),
-  // and gives the focus back to the page when it closes.
+  // The browser keeps the focus inside a modal <dialog>, and handles its Escape.
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
     dialog?.showModal();

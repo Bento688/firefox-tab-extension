@@ -9,7 +9,7 @@ export default defineBackground(() => {
     }
   });
 
-  browser.runtime.onMessage.addListener((message: BackgroundMessage) => {
+  browser.runtime.onMessage.addListener((message: BackgroundMessage, sender) => {
     switch (message.type) {
       case 'get-tabs':
         return getTabs();
@@ -23,6 +23,10 @@ export default defineBackground(() => {
         return browser.tabs.update(message.tabId, { pinned: message.pinned });
       case 'open-settings':
         return browser.runtime.openOptionsPage();
+      case 'close-overlay':
+        return sendToPage(sender.tab?.id, message);
+      case 'is-overlay':
+        return sendToPage(sender.tab?.id, { ...message, frameId: sender.frameId });
     }
   });
 });
@@ -35,8 +39,7 @@ async function toggleTabSearch(tabId: number) {
   }
 
   try {
-    const message: OverlayMessage = { type: 'toggle-overlay' };
-    await browser.tabs.sendMessage(tabId, message);
+    await sendToPage(tabId, { type: 'toggle-overlay' });
     return;
   } catch {
     // This page has no overlay yet. It is added on first use, so pages where
@@ -46,6 +49,11 @@ async function toggleTabSearch(tabId: number) {
   if (!(await injectOverlay(tabId))) {
     await browser.action.openPopup();
   }
+}
+
+/** Only the top frame has the script. */
+async function sendToPage(tabId: number | undefined, message: OverlayMessage) {
+  if (tabId !== undefined) return browser.tabs.sendMessage(tabId, message, { frameId: 0 });
 }
 
 /**
