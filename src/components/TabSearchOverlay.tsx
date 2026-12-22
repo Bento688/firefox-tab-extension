@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
+import KeyHints from '#components/KeyHints';
 import TabSearch from '#components/TabSearch';
 import type { OverlayMessage } from '#lib/messages';
 
@@ -53,11 +54,12 @@ const OverlayDialog = ({ onClose }: { onClose: () => void }) => {
       }}
       className="fixed inset-x-0 top-[18vh] mx-auto w-[min(680px,calc(100vw-32px))] overflow-hidden rounded-xl bg-transparent p-0 shadow-2xl outline-none backdrop:bg-black/40"
     >
-      <div className="bg-background p-2 pt-1">
-        <fieldset className="min-w-0 rounded-md border border-zinc-600">
-          <legend className="mx-auto px-2 font-mono text-[13px] text-sky-400">Tabs</legend>
+      <div className="bg-background/98 p-2 pt-1">
+        <fieldset className="min-w-0 rounded-md border border-ring/60">
+          <legend className="mx-auto px-2 font-mono text-[13px] text-primary">Tabs</legend>
           <TabSearch onClose={onClose} className="h-[min(420px,60vh)] overflow-hidden rounded-b-md" />
         </fieldset>
+        <KeyHints className="pt-2" />
       </div>
     </dialog>
   );

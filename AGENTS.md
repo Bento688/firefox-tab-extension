@@ -12,7 +12,7 @@
 - `src/entrypoints/background/index.ts` listens for the `toggle-tab-search` command, and lists and activates tabs for the UI. The background file must be `.ts` or `.js`: WXT treats `background/index.tsx` as an unlisted script and leaves it out of the manifest.
 - `src/entrypoints/tab-search.content/index.tsx` mounts the overlay in WXT's Shadow DOM and must keep `cssInjectionMode: 'ui'` so extension styles do not leak into webpages. It uses `registration: 'runtime'` without `matches`: the background injects it when the shortcut is first pressed on a page. This needs only `activeTab` and `scripting`. Adding `matches` would request access to those sites.
 - Keep the shadow root `mode: 'closed'`. An open one lets the page read every tab title and URL.
-- `src/entrypoints/popup/` is the toolbar popup. The background also opens it where Firefox blocks scripts (`about:` pages, the add-ons store).
+- `src/entrypoints/popup/` is the toolbar popup. The background also opens it where Firefox blocks scripts (`about:` pages, the add-ons store). Firefox fixes its position at the toolbar. A centered `windows.create()` window was tried and rejected: tiling window managers such as AeroSpace take it over.
 - `src/components/TabSearch.tsx` is the search UI shared by both. `TabSearchOverlay.tsx` wraps it in a modal `<dialog>`, which puts it above everything on the page, including fullscreen video and the page's own modals.
 - `src/lib/fuzzy.ts` and `search-tabs.ts` do the matching and ranking. cmdk only handles keyboard selection (`shouldFilter={false}`).
 - Put manifest changes in `wxt.config.ts` or entrypoint options. The extension ID there must not change after publishing.
@@ -27,7 +27,7 @@
 ## UI Tooling
 
 - Tailwind CSS v4 is configured through `@tailwindcss/vite` in `wxt.config.ts`; do not add a separate `vite.config.ts` or a Tailwind config file.
-- `src/assets/tailwind.css` contains the shadcn zinc theme. Theme variables use `:root, :host`, so they work in both the popup and the overlay. The overlay's `dark` class goes on an element inside the shadow root, because a page's own `.dark` rules would apply to the host.
+- `src/assets/tailwind.css` contains the theme: shadcn variables with Everforest dark colors. Use those variables in components instead of fixed Tailwind colors. Theme variables use `:root, :host`, so they work in both the popup and the overlay. The overlay's `dark` class goes on an element inside the shadow root, because a page's own `.dark` rules would apply to the host.
 - WXT's PostCSS `rem` conversion prevents host pages from changing Tailwind/shadcn sizing through their root font size.
 - Shadcn uses package import aliases from `package.json`. Keep `components.json` aliases as `#components`, `#lib`, and `#hooks`; using WXT's generated `@` alias makes the shadcn CLI write outside this repository.
 - Add shadcn components with `npx shadcn@latest add <component>`. Components that use portals must target the Shadow DOM instead of the webpage's `document.body`.

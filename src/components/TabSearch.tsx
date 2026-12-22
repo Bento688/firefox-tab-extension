@@ -51,18 +51,18 @@ const TabSearch = ({ className, onClose }: TabSearchProps) => {
       shouldFilter={false}
       loop
       className={cn(
-        'flex flex-col bg-background font-mono text-[13px] leading-5 text-foreground',
+        'flex flex-col font-mono text-[13px] leading-5 text-foreground',
         className,
       )}
     >
       <div className="flex shrink-0 items-center gap-2 border-b px-3 py-2.5">
-        <span aria-hidden className="font-bold text-sky-400">&gt;</span>
+        <span aria-hidden className="font-bold text-primary">&gt;</span>
         <Command.Input
           ref={inputRef}
           value={query}
           onValueChange={setQuery}
           placeholder="Search tabs"
-          className="min-w-0 flex-1 bg-transparent caret-sky-400 outline-none placeholder:text-muted-foreground/60"
+          className="min-w-0 flex-1 bg-transparent caret-primary outline-none placeholder:text-muted-foreground"
         />
         {tabs && (
           <span className="shrink-0 text-muted-foreground tabular-nums">
@@ -74,7 +74,7 @@ const TabSearch = ({ className, onClose }: TabSearchProps) => {
       <Command.List
         ref={listRef}
         label="Tabs"
-        className="min-h-0 flex-1 scroll-py-1 overflow-y-auto overscroll-contain py-1 outline-none [scrollbar-color:var(--color-zinc-600)_transparent] [scrollbar-width:thin]"
+        className="min-h-0 flex-1 scroll-py-1 overflow-y-auto overscroll-contain py-1 outline-none [scrollbar-color:var(--ring)_transparent] [scrollbar-width:thin]"
       >
         {tabs && (
           <Command.Empty className="px-3 py-1 text-muted-foreground">No matching tabs</Command.Empty>
@@ -84,13 +84,13 @@ const TabSearch = ({ className, onClose }: TabSearchProps) => {
             key={tab.id}
             value={String(tab.id)}
             onSelect={() => openTab(tab.id)}
-            className="flex cursor-default items-center gap-2.5 border-l-2 border-transparent py-1 pr-3 pl-2.5 select-none data-[selected=true]:border-sky-400 data-[selected=true]:bg-muted"
+            className="flex cursor-default items-center gap-2.5 border-l-2 border-transparent py-1 pr-3 pl-2.5 select-none data-[selected=true]:border-primary data-[selected=true]:bg-muted"
           >
             <TabIcon url={tab.favIconUrl} />
             <span className="min-w-0 flex-1 truncate">
               <Highlighted text={tab.title} indices={titleIndices} />
             </span>
-            <span className="max-w-[35%] shrink-0 truncate text-muted-foreground/70">
+            <span className="max-w-[35%] shrink-0 truncate text-muted-foreground">
               {displayUrl(tab.url).split(/[/?#]/)[0]}
             </span>
           </Command.Item>
@@ -105,7 +105,7 @@ const TabIcon = ({ url }: { url?: string }) => {
 
   // Some pages have a security policy that blocks images from elsewhere.
   if (!url || failed) {
-    return <GlobeIcon aria-hidden className="size-4 shrink-0 text-muted-foreground/60" />;
+    return <GlobeIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />;
   }
   return <img src={url} alt="" className="size-4 shrink-0" onError={() => setFailed(true)} />;
 };
@@ -124,7 +124,7 @@ const Highlighted = ({ text, indices }: { text: string; indices: Set<number> }) 
 
   return runs.map((run, i) =>
     run.matched ? (
-      <mark key={i} className="bg-transparent font-bold text-amber-400">{run.text}</mark>
+      <mark key={i} className="bg-transparent font-bold text-match">{run.text}</mark>
     ) : (
       run.text
     ),
