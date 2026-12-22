@@ -27,11 +27,11 @@ export type TabCommand =
   | { type: 'close-tab' }
   | { type: 'toggle-pin' };
 
-export type HelpCommand = { type: 'help' };
+export type PageCommand = { type: 'help' | 'settings' };
 
 export type ResizeCommand = { type: 'grow' | 'shrink' | 'reset-size' };
 
-export type VimCommand = LineCommand | TabCommand | HelpCommand | ResizeCommand;
+export type VimCommand = LineCommand | TabCommand | PageCommand | ResizeCommand;
 
 const SHORTHANDS: Record<string, string> = { D: 'd$', C: 'c$', S: 'cc', s: 'cl', '/': 'A' };
 
@@ -53,6 +53,8 @@ export function parseKeys(keys: string): VimCommand | 'incomplete' | null {
       return 'incomplete';
     case 'g?':
       return { type: 'help' };
+    case 'gs':
+      return { type: 'settings' };
     case 'gg':
       return { type: 'first', row: count };
     case 'G':

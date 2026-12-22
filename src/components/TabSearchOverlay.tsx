@@ -4,8 +4,9 @@ import ResizeHandles from '#components/ResizeHandles';
 import StatusLine from '#components/StatusLine';
 import TabSearch from '#components/TabSearch';
 import { useKeyMode } from '#hooks/use-key-mode';
-import { overlayStyle, type Size, useOverlaySize } from '#hooks/use-overlay-size';
+import { overlayStyle, useOverlaySize } from '#hooks/use-overlay-size';
 import type { OverlayMessage } from '#lib/messages';
+import type { Size } from '#lib/settings';
 import type { ResizeCommand } from '#lib/vim';
 
 // How much one key press changes the size, in pixels.
@@ -93,9 +94,13 @@ const OverlayDialog = ({ size, onResize, onResetSize, onClose }: OverlayDialogPr
         if (event.target === event.currentTarget) onClose();
       }}
       style={overlayStyle(size)}
-      className="fixed inset-x-0 mx-auto max-h-none max-w-none overflow-visible bg-transparent p-0 outline-none backdrop:bg-black/40"
+      className="fixed inset-0 m-auto max-h-none max-w-none overflow-visible bg-transparent p-0 outline-none backdrop:bg-black/40"
     >
-      <div className="flex h-full flex-col overflow-hidden rounded-xl bg-background/98 shadow-2xl p-2 pt-1">
+      <div
+        // A click anywhere else must not stop the typing.
+        onClick={(event) => event.currentTarget.querySelector('input')?.focus()}
+        className="flex h-full flex-col overflow-hidden rounded-xl bg-background/98 shadow-2xl p-2 pt-1"
+      >
         <fieldset className="flex min-h-0 min-w-0 flex-1 flex-col rounded-md border border-ring/60">
           <legend className="mx-auto px-2 font-mono text-[13px] text-primary">
             {helpOpen ? 'Keys' : 'Tabs'}

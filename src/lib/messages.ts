@@ -20,4 +20,5 @@ export type BackgroundMessage =
   | { type: 'get-tabs' }
   | { type: 'activate-tab'; tabId: number }
   | { type: 'close-tab'; tabId: number }
-  | { type: 'pin-tab'; tabId: number; pinned: boolean };
+  | { type: 'pin-tab'; tabId: number; pinned: boolean }
+  | { type: 'open-settings' };

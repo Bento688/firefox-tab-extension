@@ -19,6 +19,8 @@ export default defineBackground(() => {
         return browser.tabs.remove(message.tabId);
       case 'pin-tab':
         return browser.tabs.update(message.tabId, { pinned: message.pinned });
+      case 'open-settings':
+        return browser.runtime.openOptionsPage();
     }
   });
 });

@@ -125,6 +125,7 @@ test('tab and window commands', () => {
   assert.deepEqual(parseKeys('x'), { type: 'close-tab' });
   assert.deepEqual(parseKeys('p'), { type: 'toggle-pin' });
   assert.deepEqual(parseKeys('g?'), { type: 'help' });
+  assert.deepEqual(parseKeys('gs'), { type: 'settings' });
   assert.deepEqual(parseKeys('+'), { type: 'grow' });
   assert.deepEqual(parseKeys('-'), { type: 'shrink' });
   assert.deepEqual(parseKeys('='), { type: 'reset-size' });

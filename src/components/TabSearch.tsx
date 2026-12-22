@@ -84,6 +84,11 @@ const TabSearch = ({
     onClose();
   }
 
+  function openSettings() {
+    send({ type: 'open-settings' });
+    onClose();
+  }
+
   function select(result: SearchResult | undefined) {
     const id = result ? String(result.tab.id) : '';
     setSelected(id);
@@ -143,6 +148,8 @@ const TabSearch = ({
         return togglePinSelectedTab();
       case 'help':
         return onHelpChange(true);
+      case 'settings':
+        return openSettings();
       case 'grow':
       case 'shrink':
       case 'reset-size':
@@ -305,7 +312,14 @@ const TabSearch = ({
         )}
       </div>
 
-      {helpOpen && <Cheatsheet ref={helpRef} mode={mode} isPopup={isPopup} />}
+      {helpOpen && (
+        <Cheatsheet
+          ref={helpRef}
+          mode={mode}
+          isPopup={isPopup}
+          onOpenSettings={openSettings}
+        />
+      )}
 
       {/* Only hidden while the keys are shown, so that it keeps its selection. */}
       <Command.List

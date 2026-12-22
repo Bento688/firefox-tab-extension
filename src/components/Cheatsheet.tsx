@@ -54,6 +54,7 @@ const getVimSections = (isPopup: boolean): Section[] => [
     title: 'Window',
     keys: [
       ...(isPopup ? [] : [['+ - =', 'change the size'] as [string, string]]),
+      ['gs', 'open the settings'],
       ['click the mode', 'use standard keys'],
       ['esc', 'quit'],
     ],
@@ -85,9 +86,10 @@ type CheatsheetProps = {
   ref: Ref<HTMLDivElement>;
   mode: KeyMode;
   isPopup: boolean;
+  onOpenSettings: () => void;
 };
 
-const Cheatsheet = ({ ref, mode, isPopup }: CheatsheetProps) => (
+const Cheatsheet = ({ ref, mode, isPopup, onOpenSettings }: CheatsheetProps) => (
   <div
     ref={ref}
     className="@container min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pt-2.5 [scrollbar-color:var(--ring)_transparent] [scrollbar-width:thin]"
@@ -107,6 +109,15 @@ const Cheatsheet = ({ ref, mode, isPopup }: CheatsheetProps) => (
         </section>
       ))}
     </div>
+    {mode === 'standard' && (
+      <button
+        type="button"
+        onClick={onOpenSettings}
+        className="my-2 rounded-sm text-[12px] text-primary underline underline-offset-4 outline-none hover:text-foreground focus-visible:text-foreground"
+      >
+        Open the settings
+      </button>
+    )}
   </div>
 );
 

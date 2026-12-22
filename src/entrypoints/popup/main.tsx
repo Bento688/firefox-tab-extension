@@ -10,7 +10,11 @@ const Popup = () => {
   const { mode, setMode, helpOpen, setHelpOpen, toggleKeybindings } = useKeyMode();
 
   return (
-    <div className="w-[600px] bg-background">
+    <div
+      // A click anywhere else must not stop the typing.
+      onClick={(event) => event.currentTarget.querySelector('input')?.focus()}
+      className="w-[600px] bg-background"
+    >
       <TabSearch
         className="h-[420px]"
         isPopup
