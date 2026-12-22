@@ -1,0 +1,50 @@
+# Tab Search
+
+Find and switch Firefox tabs from the keyboard. Inspired by Neovim's Telescope.
+
+![Tab Search open over a web page](docs/screenshot.png)
+
+## Use
+
+1. Press `Ctrl+Space` (also on a Mac).
+2. Type part of a title or address. Short forms work too: `ghpr` finds "GitHub - Pull requests".
+3. Press `Enter`.
+
+To go back to your previous tab, press `Ctrl+Space` and then `Enter`.
+
+## Keys
+
+| | Vim (default) | Standard |
+|---|---|---|
+| Move | `j` `k` | `↑` `↓` |
+| Switch to the tab | `Enter` | `Enter` |
+| Close the tab | `x` | `Alt+W` |
+| Pin or unpin the tab | `p` | `Alt+P` |
+| Show all keys | `g?` | click "all keys" |
+| Open the settings | `gs` | in "all keys" |
+
+With Vim keys, you start in insert mode. Press `Esc` or `jk` for normal mode, where the keys above work. On a Mac, `Alt` is `Option`.
+
+In the settings, you can change the keys, the size, the text size, and the shortcut.
+
+## Install
+
+Tab Search is not in the Firefox Add-ons store yet. You need Firefox 149 or later, and [Node.js](https://nodejs.org).
+
+```sh
+git clone https://github.com/Bento688/firefox-tab-extension.git
+cd firefox-tab-extension
+npm ci
+npm run build:firefox
+```
+
+Then open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on**, and select `.output/firefox-mv3/manifest.json`. Firefox removes it when you close the browser.
+
+## Good to know
+
+- Firefox blocks extensions on some pages, such as new tabs and settings. There, the search opens at the toolbar.
+- Tab Search does not collect or send any data.
+
+## License
+
+[MIT](LICENSE)
