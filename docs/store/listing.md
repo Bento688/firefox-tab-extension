@@ -20,23 +20,22 @@ Firefox blocks extensions on some pages, such as new tabs and settings. There, t
 
 Tab Telescope does not collect or send any data. Your settings stay in Firefox.
 
-## Release notes for 0.1.2
+## Release notes for 0.1.3
 
 New
-- Recently closed tabs show below the open ones. Press Enter to reopen one, or X to reopen it and stay in the search.
-- 12 themes, such as Everforest, Gruvbox, Catppuccin, and Tokyo Night.
-- Search signs: !git hides tabs with "git", 'git finds exactly "git", and ^git finds titles or addresses that start with "git".
-- A minimal bottom line without key hints. You can turn it on in the settings.
-- In normal mode, Space switches to the selected tab, and Q closes the search.
-- A new icon.
+- Reopen recently closed tabs (new permission)
+- 12 themes
+- Search signs: !git, 'git, ^git
+- Minimal bottom line
+- Normal mode: Space switches tabs, q quits
+- New icon
 
 Fixed
-- Vimium and similar extensions no longer take the keys that you type in the search.
-- Letters keep their order after Ctrl+U or Ctrl+W in an empty search.
-- You can continue to type after you drag an edge to change the size.
-- A large search no longer covers the full page on a small screen.
-
-This version needs one new permission, "Access recently closed tabs", to show and reopen closed tabs.
+- Conflict with Vimium
+- Search too large on small screens
+- Search changed size with the page zoom
+- Highlight jumped to the first tab after jk
+- Small typing problems
 
 ## Form
 
@@ -48,16 +47,16 @@ This version needs one new permission, "Access recently closed tabs", to show an
 
 ## Notes for reviewers
 
-No account is needed. Press Ctrl+Space on any web page to open the search.
+To test: press Ctrl+Space on any web page. No account is needed.
 
-Build: Node.js 22.19.0, npm 11.8.0, macOS (no other tools). Run "npm ci" and "npm run zip:firefox". The result is in .output/firefox-mv3/.
+Build: Node.js 22.19.0, npm 11.8.0, macOS. Run "npm ci" and "npm run zip:firefox". Result: .output/firefox-mv3/.
 
 Permissions:
-- tabs: read the titles and addresses of the open tabs, to list and search them.
-- activeTab and scripting: show the search on the current page when the user presses the shortcut. The extension has no access to pages before that.
-- sessions: show recently closed tabs in the search, and reopen them when the user asks for it.
-- storage: save the settings (keys, theme, size, text size).
+- tabs: list and search the open tabs
+- activeTab, scripting: show the search on the current page after the shortcut
+- sessions: list and reopen closed tabs
+- storage: save the settings
 
-The search is a page of the extension (overlay.html) in a frame on the web page, so that other extensions, such as Vimium, don't take its keys. It only shows its content in the frame that the extension added itself.
+overlay.html is the search, in a frame on the page, so that other extensions don't take its keys. It shows its content only in the extension's own frame.
 
-The innerHTML warnings come from bundled libraries (React). The extension's own code does not use innerHTML.
+The innerHTML warnings come from React.
