@@ -50,11 +50,15 @@ const TabSearch = ({
   const { inputRef, text: query } = vimLine;
   // The rowId of the highlighted tab.
   const [selected, setSelected] = useState('');
+  const previousTabId = useRef<number>(undefined);
   const listRef = useRef<HTMLDivElement>(null);
   const helpRef = useRef<HTMLDivElement>(null);
   // Normal mode keys that don't make a full command yet, such as "d" or "2".
   const pendingKeys = useRef('');
-  const previousInsertKey = useRef<globalThis.KeyboardEvent | null>(null);
+  // The last key in insert mode, and the highlighted tab before it.
+  const previousInsertKey = useRef<{ press: globalThis.KeyboardEvent; selected: string } | null>(null);
+  // Where the highlight goes back to when jk removes its j from the search.
+  const selectedBeforeJk = useRef('');
 
   const openResults = useMemo(() => searchTabs(tabs ?? [], query), [tabs, query]);
   // Below the open tabs. A search looks through all of them.
@@ -70,22 +74,19 @@ const TabSearch = ({
   function showTabs(list: TabList) {
     setTabs(list.tabs);
     setClosedTabs(list.closedTabs);
+    previousTabId.current = list.previousTabId;
   }
 
   useEffect(() => {
-    getTabs().then((list) => {
-      showTabs(list);
-      // Start on the previous tab, so that Enter goes back to it. Pinned tabs
-      // can be listed above it.
-      setSelected(String(list.previousTabId ?? ''));
-    });
+    reloadTabs();
   }, []);
 
   useEffect(() => {
-    // The highlighted tab moves when it gets pinned, and can start below the
-    // pinned tabs. Hiding the list for the help also resets its scroll position.
-    scrollToTab(selected);
-  }, [tabs, helpOpen]);
+    // Nothing is highlighted before the tabs are loaded, or when the highlighted
+    // one is gone. It moves when it gets pinned, and hiding the list for the help
+    // resets the scroll position.
+    highlight(isListed(selected) ? selected : startRow());
+  }, [tabs, closedTabs, helpOpen]);
 
   useEffect(() => {
     const focusInput = () => inputRef.current?.focus();
@@ -99,6 +100,8 @@ const TabSearch = ({
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: 0 });
+    highlight(isListed(selectedBeforeJk.current) ? selectedBeforeJk.current : startRow());
+    selectedBeforeJk.current = '';
   }, [query]);
 
   function openTab(tab: AnyTab) {
@@ -112,13 +115,20 @@ const TabSearch = ({
     onClose();
   }
 
-  function select(result: SearchResult<AnyTab> | undefined) {
-    const id = result ? rowId(result.tab) : '';
-    setSelected(id);
-    scrollToTab(id);
+  /** The best match, or without a search the previous tab, so that Enter goes back to it. */
+  function startRow() {
+    if (!query.trim()) return String(previousTabId.current ?? '');
+    return results[0] ? rowId(results[0].tab) : '';
   }
 
-  function scrollToTab(id: string) {
+  const isListed = (id: string) => results.some(({ tab }) => rowId(tab) === id);
+
+  function select(result: SearchResult<AnyTab> | undefined) {
+    highlight(result ? rowId(result.tab) : '');
+  }
+
+  function highlight(id: string) {
+    setSelected(id);
     listRef.current?.querySelector(`[data-value="${id}"]`)?.scrollIntoView({ block: 'nearest' });
   }
 
@@ -151,7 +161,7 @@ const TabSearch = ({
     // The closed tabs come after the open ones.
     const result = openResults[index];
     if (!result) return;
-    // Move off the tab before it goes away, or cmdk jumps to the top of the list.
+    // Move off the tab before it goes away, or the highlight goes back to the start.
     select(openResults[index + 1] ?? openResults[index - 1]);
     send({ type: 'close-tab', tabId: result.tab.id }).finally(reloadTabs);
   }
@@ -270,10 +280,11 @@ const TabSearch = ({
 
   function handleInsertKey(event: KeyboardEvent) {
     const previous = previousInsertKey.current;
-    previousInsertKey.current = event.nativeEvent;
+    previousInsertKey.current = { press: event.nativeEvent, selected };
 
-    if (isJk(previous, event.nativeEvent)) {
+    if (previous && isJk(previous.press, event.nativeEvent)) {
       event.preventDefault();
+      selectedBeforeJk.current = previous.selected;
       // The j is already in the search, so that typing it has no delay.
       vimLine.leaveInsert('j');
       return;
@@ -342,15 +353,18 @@ const TabSearch = ({
     >
       <div className="flex shrink-0 items-center gap-2 border-b px-3 py-2.5">
         <span aria-hidden className="font-bold text-primary">&gt;</span>
-        <Command.Input
-          ref={inputRef}
-          value={query}
-          onValueChange={vimLine.setText}
-          onClick={vimLine.moveToClick}
-          readOnly={mode === 'normal' || helpOpen}
-          placeholder="Search tabs"
-          className="min-w-0 flex-1 bg-transparent caret-primary selection:bg-primary selection:text-background outline-none placeholder:text-muted-foreground"
-        />
+        {/* cmdk jumps to the top of the list when its search changes, so it doesn't get ours. */}
+        <Command.Input asChild value="">
+          <input
+            ref={inputRef}
+            value={query}
+            onChange={(event) => vimLine.setText(event.target.value)}
+            onClick={vimLine.moveToClick}
+            readOnly={mode === 'normal' || helpOpen}
+            placeholder="Search tabs"
+            className="min-w-0 flex-1 bg-transparent caret-primary selection:bg-primary selection:text-background outline-none placeholder:text-muted-foreground"
+          />
+        </Command.Input>
         {tabs && (
           <span className="shrink-0 text-muted-foreground tabular-nums">
             {openResults.length}/{tabs.length}
@@ -374,13 +388,15 @@ const TabSearch = ({
         hidden={helpOpen}
         className="min-h-0 flex-1 scroll-py-1 overflow-y-auto overscroll-contain py-1 outline-none [scrollbar-color:var(--ring)_transparent] [scrollbar-width:thin]"
       >
-        {tabs && (
+        {tabs && results.length === 0 && (
           <Command.Empty className="px-3 py-1 text-muted-foreground">No matching tabs</Command.Empty>
         )}
         {results.map(({ tab, titleIndices }) => (
           <Command.Item
             key={rowId(tab)}
             value={rowId(tab)}
+            // Without this, cmdk jumps to the top of the list when the highlighted row goes away.
+            forceMount
             onSelect={() => openTab(tab)}
             className={cn(
               'flex cursor-default items-center gap-2.5 border-l-2 border-transparent py-1 pr-3 pl-2.5 select-none data-[selected=true]:border-primary data-[selected=true]:bg-muted',
