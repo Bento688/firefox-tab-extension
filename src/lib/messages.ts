@@ -22,6 +22,7 @@ export type TabList = {
 // Sent by the background to the script on the webpage.
 export type OverlayMessage =
   | { type: 'toggle-overlay' }
+  | { type: 'set-zoom'; zoom: number }
   | { type: 'close-overlay' }
   | { type: 'is-overlay'; frameId?: number };
 
@@ -40,6 +41,8 @@ export type BackgroundMessage =
   | { type: 'open-closed-tab'; sessionId: string }
   | { type: 'pin-tab'; tabId: number; pinned: boolean }
   | { type: 'open-settings' }
+  // Only from the script on the webpage. Answers with the zoom of the page.
+  | { type: 'get-zoom' }
   // Only from the overlay. Both are passed on to the script on the webpage.
   | { type: 'close-overlay' }
   // Answers if the sender is the frame that the script added.

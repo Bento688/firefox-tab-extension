@@ -1,4 +1,4 @@
-import type { FrameMessage, OverlayMessage } from '#lib/messages';
+import type { BackgroundMessage, FrameMessage, OverlayMessage } from '#lib/messages';
 
 const STYLES = `
   dialog {
@@ -45,6 +45,14 @@ export default defineContentScript({
     frame.title = 'Tab Telescope';
     dialog.append(frame);
 
+    // Firefox zooms the frame along with the page. This keeps the search the same size.
+    function undoZoom(zoom: number) {
+      frame.style.zoom = String(1 / zoom);
+    }
+
+    const getZoom: BackgroundMessage = { type: 'get-zoom' };
+    undoZoom(await browser.runtime.sendMessage(getZoom));
+
     const ui = await createShadowRootUi(ctx, {
       name: 'tab-search',
       position: 'inline',
@@ -85,6 +93,8 @@ export default defineContentScript({
           return dialog.open ? close() : open();
         case 'close-overlay':
           return close();
+        case 'set-zoom':
+          return undoZoom(message.zoom);
         case 'is-overlay':
           return Promise.resolve(message.frameId === getFrameId(frame));
       }

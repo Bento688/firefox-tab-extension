@@ -9,6 +9,11 @@ export default defineBackground(() => {
     }
   });
 
+  browser.tabs.onZoomChange.addListener(({ tabId, newZoomFactor }) => {
+    // This fails on pages without the overlay.
+    sendToPage(tabId, { type: 'set-zoom', zoom: newZoomFactor }).catch(() => {});
+  });
+
   browser.runtime.onMessage.addListener((message: BackgroundMessage, sender) => {
     switch (message.type) {
       case 'get-tabs':
@@ -25,6 +30,8 @@ export default defineBackground(() => {
         return browser.tabs.update(message.tabId, { pinned: message.pinned });
       case 'open-settings':
         return browser.runtime.openOptionsPage();
+      case 'get-zoom':
+        return browser.tabs.getZoom(sender.tab?.id);
       case 'close-overlay':
         return sendToPage(sender.tab?.id, message);
       case 'is-overlay':
